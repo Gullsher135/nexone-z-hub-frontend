@@ -408,7 +408,7 @@ function AssignmentForm({ course, item, onClose, onSaved }) {
         <Field label="Files for students (optional)" full hint="Upload the assignment PDF, starter code or data files."><FilePicker course={course._id} kind="assignment" files={files} onChange={setFiles} /></Field>
         <Field label="Due date"><input type="date" value={f.dueDate} onChange={set('dueDate')} /></Field>
         <Field label="Total marks"><input type="number" min="1" value={f.maxPoints} onChange={set('maxPoints')} required /></Field>
-        <BatchPicker course={course} value={f} onChange={(v) => setF((x) => ({ ...x, ...v }))} />
+        <BatchPicker course={course} value={f} allowStudents onChange={(v) => setF((x) => ({ ...x, ...v }))} />
         <label className="check full"><input type="checkbox" checked={f.requireAttachment} onChange={(e) => setF((x) => ({ ...x, requireAttachment: e.target.checked }))} /> Students must upload a file or add a link to their work</label>
         <label className="check full"><input type="checkbox" checked={f.allowLate} onChange={(e) => setF((x) => ({ ...x, allowLate: e.target.checked }))} /> Accept late work (it is marked as late)</label>
       </form>
@@ -623,7 +623,7 @@ function QuizForm({ course, item, onClose, onSaved }) {
             <Field label="Time limit (minutes)" hint="0 means no timer. The paper opens when the student presses Start."><input type="number" min="0" max="300" value={f.timeLimit} onChange={(e) => setF({ ...f, timeLimit: e.target.value })} /></Field>
             <label className="check"><input type="checkbox" checked={f.published} onChange={(e) => setF({ ...f, published: e.target.checked })} /> Visible to students</label>
             <label className="check"><input type="checkbox" checked={f.revealAnswers} onChange={(e) => setF({ ...f, revealAnswers: e.target.checked })} /> Show correct answers after the student finishes</label>
-            <BatchPicker course={course} value={f} onChange={(v) => setF((x) => ({ ...x, ...v }))} />
+            <BatchPicker course={course} value={f} allowStudents onChange={(v) => setF((x) => ({ ...x, ...v }))} />
           </div>
           {!item && weekly && (
             <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
