@@ -635,6 +635,7 @@ a.hub-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(22,
 .cert2-meta { display: flex; flex-direction: column; gap: 1cqw; padding-bottom: .4cqw; } .cert2-meta span { display: block; font-size: .95cqw; letter-spacing: .12em; text-transform: uppercase; color: #8a6d24; } .cert2-meta b { font-size: 1.35cqw; color: #1e1b4b; }
 .seal { width: 10cqw; height: 10cqw; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #f6e6a8, #b8923a 60%, #8a6d24); display: grid; place-items: center; box-shadow: 0 .5cqw 1.4cqw rgba(138, 109, 36, .45), inset 0 0 0 .4cqw rgba(255, 255, 255, .35); }
 .seal-in { width: 7.6cqw; height: 7.6cqw; border-radius: 50%; background: #fff; display: grid; place-items: center; border: .18cqw dashed #b8923a; } .seal-in img { width: 5cqw; height: 5cqw; object-fit: contain; }
+.seal-svg { width: 10cqw; height: 10cqw; display: block; flex: none; }
 .sig { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 1.2cqw; } .sig-script { font-family: 'Great Vibes', cursive; font-size: 3.2cqw; color: #1e1b4b; line-height: 1; } .sig-line { width: 100%; border-top: .12cqw solid #1e1b4b; margin: .3cqw 0 .5cqw; } .sig b { font-size: 1.35cqw; } .sig span { color: #6b6b85; font-size: 1cqw; }
 
 .letter { width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; background: #fff; box-shadow: 0 10px 40px rgba(22, 20, 58, .12); display: flex; flex-direction: column; padding: 14mm 16mm 10mm; font-size: 11.5pt; line-height: 1.55; color: #26263a; }
@@ -662,6 +663,8 @@ a.hub-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(22,
 @page portrait { size: A4 portrait; margin: 0; }
 .cert-page { page: cert; } .letter-page, .print-page { page: portrait; }
 @media print {
+  /* blur shadows are saved as a square picture in PDF files, so none on anything that can appear on a certificate */
+  .seal, .seal-in, .cert2, .cert2-qr svg { box-shadow: none !important; filter: none !important; }
   .cert-page, .letter-page { background: #fff !important; padding: 0 !important; min-height: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .cert2 { max-width: none; width: 100vw; height: 100vh; aspect-ratio: auto; box-shadow: none; border-radius: 0; }
   .letter { box-shadow: none; width: 100%; min-height: 100vh; }

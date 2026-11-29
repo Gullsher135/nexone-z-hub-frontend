@@ -23,11 +23,23 @@ function Signature() {
   );
 }
 
+// The gold seal is drawn as a vector (SVG) on purpose: a CSS blur shadow turns into a square block when the page is saved as PDF.
 function Seal() {
   return (
-    <div className="seal" aria-hidden="true">
-      <div className="seal-in"><img src="/nexonez-icon.png" alt="" /></div>
-    </div>
+    <svg className="seal-svg" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="nzSealGold" cx="30%" cy="25%" r="85%">
+          <stop offset="0" stopColor="#f6e6a8" />
+          <stop offset=".6" stopColor="#b8923a" />
+          <stop offset="1" stopColor="#8a6d24" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="53.5" r="45" fill="#8a6d24" fillOpacity=".2" />
+      <circle cx="50" cy="50" r="45" fill="url(#nzSealGold)" />
+      <circle cx="50" cy="50" r="43.6" fill="none" stroke="#ffffff" strokeOpacity=".4" strokeWidth="1.6" />
+      <circle cx="50" cy="50" r="34" fill="#ffffff" stroke="#b8923a" strokeWidth="1.1" strokeDasharray="3 2.4" />
+      <image href="/nexonez-icon.png" x="27.5" y="27.5" width="45" height="45" preserveAspectRatio="xMidYMid meet" />
+    </svg>
   );
 }
 
