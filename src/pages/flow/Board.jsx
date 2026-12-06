@@ -87,10 +87,10 @@ export default function Board() {
               </p>
             </div>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              {admin ? <select value={d.project.status} onChange={(e) => setStatus(e.target.value)} aria-label="Project status">{Object.entries(PROJECT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> : <span className={`chip ${PROJECT_TONE[d.project.status]}`}>{PROJECT_STATUS[d.project.status]}</span>}
+              {(admin || (user.internManager && d.canManage)) ? <select value={d.project.status} onChange={(e) => setStatus(e.target.value)} aria-label="Project status">{Object.entries(PROJECT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> : <span className={`chip ${PROJECT_TONE[d.project.status]}`}>{PROJECT_STATUS[d.project.status]}</span>}
               {d.canManage && d.project.status !== 'completed' && <button className="btn primary" onClick={() => setCard({ create: true })}>Add card</button>}
               <button className="btn" onClick={() => downloadFile(`/flow/projects/${id}/export`, `${d.project.code}-cards.csv`).catch((e) => toast(e.message, 'bad'))}>Export cards</button>
-              {admin && <button className="btn" onClick={() => setEditing(true)}>Edit {K.label.toLowerCase()}</button>}
+              {(admin || (user.internManager && d.canManage)) && <button className="btn" onClick={() => setEditing(true)}>Edit {K.label.toLowerCase()}</button>}
             </div>
           </div>
 
@@ -119,7 +119,7 @@ export default function Board() {
           {admin && <p style={{ marginTop: 24 }}><button className="btn ghost sm" onClick={removeProject}>Delete this {K.label.toLowerCase()}</button></p>}
           {current && <TaskModal key={current._id} project={d.project} items={d.items} item={current} canManage={d.canManage} me={user._id} onClose={closeCard} onChanged={state.reload} />}
           {card?.create && <TaskModal project={d.project} items={d.items} item={null} initial={card.initial} canManage={d.canManage} me={user._id} onClose={closeCard} onChanged={state.reload} />}
-          {editing && <ProjectForm project={d.project} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); state.reload(); }} />}
+          {editing && <ProjectForm project={d.project} manager={!admin} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); state.reload(); }} />}
         </>
       )}
     </Loading>

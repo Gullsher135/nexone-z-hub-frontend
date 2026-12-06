@@ -6,13 +6,13 @@ import { Field, Loading } from '../../components.jsx';
 import { FULL_DAYS, fmtDate, todayKey } from '../../lib/format.js';
 import { ipProblem, isPrivateIp, mapsEmbedUrl, mapsSearchUrl, validCoords } from '../../lib/net.js';
 
-function Section({ title, hint, children, onSave, busy }) {
+function Section({ title, hint, children, onSave, busy, dirty }) {
   return (
     <section className="panel">
       <div className="panel-head"><div><h2>{title}</h2>{hint && <p className="muted small">{hint}</p>}</div></div>
       <div className="panel-pad stack">
         {children}
-        <div><button className="btn primary" onClick={onSave} disabled={busy}>{busy ? 'Saving...' : 'Save'}</button></div>
+        <div className="row" style={{ gap: 10 }}><button className="btn primary" onClick={onSave} disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>{dirty && <span className="chip warn">You changed this but have not pressed Save yet</span>}</div>
       </div>
     </section>
   );
@@ -133,7 +133,8 @@ export default function Settings() {
       <Loading state={state}>
         {s && (
           <div className="stack" style={{ maxWidth: 760 }}>
-            <Section title="Working week" hint="Weekly days off. Nobody is marked absent on these days." busy={busy === 'week'}
+            <Section title="Working week" hint={`Weekly days off. Nobody is marked absent on these days. Saved on the server now: ${(state.data?.settings?.weekendDays || []).slice().sort((a, b) => a - b).map((n) => FULL_DAYS[n]).join(', ') || 'no day off'}.`} busy={busy === 'week'}
+              dirty={[...(state.data?.settings?.weekendDays || [])].sort().join() !== [...s.weekendDays].sort().join()}
               onSave={() => save('week', { weekendDays: s.weekendDays })}>
               <div className="row wrap" style={{ gap: 18 }}>
                 {FULL_DAYS.map((d, i) => (

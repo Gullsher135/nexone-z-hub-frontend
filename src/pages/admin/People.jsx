@@ -36,7 +36,7 @@ function PersonForm({ role, person, batches, onClose, onSaved }) {
   const p = person;
   const [f, setF] = useState({
     name: p?.name || '', email: p?.email || '', contactEmail: p?.contactEmail || '', phone: p?.phone || '', cnic: p?.cnic || '',
-    designation: p?.designation || '', department: p?.department || '',
+    designation: p?.designation || '', department: p?.department || '', internManager: p?.internManager === true,
     joiningDate: p?.joiningDate || todayKey(),
     shiftStart: p?.shift?.start || '09:00', shiftEnd: p?.shift?.end || '18:00', grace: p?.shift?.graceMinutes ?? 15,
     internStart: p?.internship?.startDate || todayKey(), internEnd: p?.internship?.endDate || '', mentor: p?.internship?.mentor || '',
@@ -56,7 +56,7 @@ function PersonForm({ role, person, batches, onClose, onSaved }) {
     const body = { role, name: f.name, email: f.email || undefined, contactEmail: f.contactEmail.trim(), phone: f.phone, cnic: f.cnic };
     if (staff) {
       Object.assign(body, {
-        designation: f.designation, department: f.department, joiningDate: f.joiningDate,
+        designation: f.designation, department: f.department, joiningDate: f.joiningDate, internManager: role === 'employee' && f.internManager,
         shift: { start: f.shiftStart, end: f.shiftEnd, graceMinutes: Number(f.grace) },
       });
       if (!p && f.password) body.password = f.password;
@@ -106,6 +106,7 @@ function PersonForm({ role, person, batches, onClose, onSaved }) {
             <>
               <Field label="Designation"><input type="text" value={f.designation} onChange={set('designation')} placeholder={role === 'intern' ? 'Web development intern' : 'Full-stack developer'} /></Field>
               <Field label="Department"><input type="text" value={f.department} onChange={set('department')} /></Field>
+              {role === 'employee' && <label className="check full"><input type="checkbox" checked={f.internManager} onChange={(e) => setF({ ...f, internManager: e.target.checked })} /> Intern manager: can make projects for interns, give them cards and manage their work in NexoneZ Flow (nothing else)</label>}
               <Field label="Joining date"><input type="date" value={f.joiningDate} onChange={set('joiningDate')} /></Field>
               {!p && <Field label="Password" hint="Leave empty to use the default password (nz123). They must change it on first login."><input type="text" value={f.password} onChange={set('password')} minLength={8} autoComplete="off" /></Field>}
               <Field label="Shift starts"><input type="time" value={f.shiftStart} onChange={set('shiftStart')} /></Field>

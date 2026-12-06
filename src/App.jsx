@@ -32,6 +32,7 @@ const Qr = lazy(() => import('./pages/admin/Qr.jsx'));
 const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
 const Hub = lazy(() => import('./pages/Hub.jsx'));
 const FlowHome = lazy(() => import('./pages/flow/FlowHome.jsx'));
+const MyInterns = lazy(() => import('./pages/flow/MyInterns.jsx'));
 const TimeReport = lazy(() => import('./pages/flow/TimeReport.jsx'));
 const Projects = lazy(() => import('./pages/flow/Projects.jsx'));
 const ProjectBoard = lazy(() => import('./pages/flow/Board.jsx'));
@@ -145,6 +146,7 @@ export default function App() {
         </Route>
         <Route path="/flow" element={<FlowLayout />}>
           <Route index element={<MyWork />} />
+          <Route path="interns" element={<MyInterns />} />
           <Route path="projects" element={<Projects kind="project" />} />
           <Route path="projects/:id" element={<ProjectBoard />} />
           <Route path="products" element={<Projects kind="product" />} />
@@ -165,6 +167,7 @@ export default function App() {
         <Route path="/hub" element={<Hub />} />
         <Route path="/admin/flow" element={<FlowLayout />}>
           <Route index element={<FlowHome />} />
+          <Route path="interns" element={<MyInterns />} />
           <Route path="projects" element={<Projects kind="project" />} />
           <Route path="projects/:id" element={<ProjectBoard />} />
           <Route path="products" element={<Projects kind="product" />} />

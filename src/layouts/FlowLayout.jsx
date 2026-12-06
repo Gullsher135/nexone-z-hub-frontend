@@ -22,12 +22,14 @@ export default function FlowLayout() {
         { to: '/admin/flow/products', label: 'Products', icon: Icon.box },
         { to: '/admin/flow/saas', label: 'SaaS', icon: Icon.cloud },
         { to: '/admin/flow/reports', label: 'Time report', icon: Icon.clock },
+        { to: '/admin/flow/interns', label: 'Interns', icon: Icon.people },
         { to: '/admin/flow/clients', label: 'Clients', icon: Icon.people },
       ]
     : [
         { to: '/', label: 'My home', icon: Icon.home, end: true },
         { sep: true },
         { to: '/flow', label: 'My work', icon: Icon.check, end: true, badge, badgeTitle },
+        ...(user.internManager ? [{ to: '/flow/interns', label: 'My interns', icon: Icon.people }] : []),
         { to: '/flow/projects', label: 'Projects', icon: Icon.book },
         { to: '/flow/products', label: 'Products', icon: Icon.box },
         { to: '/flow/saas', label: 'SaaS', icon: Icon.cloud },

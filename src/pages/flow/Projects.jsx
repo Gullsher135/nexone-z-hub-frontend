@@ -35,11 +35,12 @@ function KindChooser({ onPick, onClose }) {
 }
 
 // Create or edit a project, product or SaaS (admin only).
-export function ProjectForm({ project, kind: startKind, onClose, onSaved }) {
+export function ProjectForm({ project, kind: startKind, manager = false, onClose, onSaved }) {
   const toast = useToast();
-  const clients = useAsync(() => api.get('/flow/clients'), []);
+  // an intern manager has no clients or budgets: they are the lead and the team is interns
+  const clients = useAsync(() => (manager ? Promise.resolve({ items: [] }) : api.get('/flow/clients')), []);
   const team = useAsync(() => api.get('/crew/team'), []);
-  const staff = (team.data?.items || []).filter((u) => ['admin', 'employee', 'intern'].includes(u.role));
+  const staff = (team.data?.items || []).filter((u) => (manager ? u.role === 'intern' : ['admin', 'employee', 'intern'].includes(u.role)));
   const [kind, setKind] = useState(project?.kind || startKind || null);
   const [f, setF] = useState({
     name: project?.name || '', description: project?.description || '', client: project?.client?._id || '', status: project?.status || 'planning',
@@ -63,8 +64,9 @@ export function ProjectForm({ project, kind: startKind, onClose, onSaved }) {
     try {
       const body = {
         name: f.name, description: f.description, status: f.status, startDate: f.startDate, dueDate: f.dueDate, members: f.members, kind,
-        budget: Number(f.budget) || 0, client: isProject ? f.client || null : null, lead: f.lead || null, starterMilestones: !project && f.starter,
-        ...(isProject ? {} : { stage: f.stage, version: f.version, metrics: { customers: f.customers, mrr: f.mrr } }),
+        starterMilestones: !project && f.starter,
+        ...(manager ? {} : { budget: Number(f.budget) || 0, client: isProject ? f.client || null : null, lead: f.lead || null }),
+        ...(isProject ? {} : { stage: f.stage, version: f.version, ...(manager ? {} : { metrics: { customers: f.customers, mrr: f.mrr } }) }),
       };
       const r = project ? await api.patch(`/flow/projects/${project._id}`, body) : await api.post('/flow/projects', body);
       toast(`${K.label} saved`);
@@ -83,19 +85,20 @@ export function ProjectForm({ project, kind: startKind, onClose, onSaved }) {
         <Field label={`${K.label} name`}><input type="text" value={f.name} onChange={set('name')} required autoFocus /></Field>
         <Field label="Description"><textarea rows="3" value={f.description} onChange={set('description')} /></Field>
         <div className="grid2">
-          {isProject && <Field label="Client"><select value={f.client} onChange={set('client')}><option value="">No client (internal)</option>{(clients.data?.items || []).map((c) => <option key={c._id} value={c._id}>{c.name}{c.company ? ` (${c.company})` : ''}</option>)}</select></Field>}
+          {isProject && !manager && <Field label="Client"><select value={f.client} onChange={set('client')}><option value="">No client (internal)</option>{(clients.data?.items || []).map((c) => <option key={c._id} value={c._id}>{c.name}{c.company ? ` (${c.company})` : ''}</option>)}</select></Field>}
           <Field label="Status"><select value={f.status} onChange={set('status')}>{Object.entries(PROJECT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
           {!isProject && <Field label="Stage" hint="Where it is in its life."><select value={f.stage} onChange={set('stage')}>{Object.entries(STAGES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>}
           {!isProject && <Field label="Current version" hint="For example 1.0.0. Updates itself when you add a release."><input type="text" value={f.version} onChange={set('version')} maxLength={20} /></Field>}
           <Field label="Start date"><input type="date" value={f.startDate} onChange={set('startDate')} /></Field>
           <Field label={K.due}><input type="date" value={f.dueDate} onChange={set('dueDate')} /></Field>
-          <Field label={K.budget} hint="Only you can see this."><input type="number" min="0" value={f.budget} onChange={set('budget')} /></Field>
-          <Field label={`${K.label} lead`} hint="The lead can add and edit cards."><select value={f.lead} onChange={set('lead')}><option value="">No lead</option>{staff.map((u) => <option key={u._id} value={u._id}>{u.name}</option>)}</select></Field>
-          {!isProject && <Field label={kind === 'saas' ? 'Customers (subscribers)' : 'Customers (licences sold)'}><input type="number" min="0" value={f.customers} onChange={set('customers')} /></Field>}
-          {!isProject && <Field label={kind === 'saas' ? 'Monthly revenue (Rs)' : 'Revenue so far (Rs)'} hint="Only you can see this."><input type="number" min="0" value={f.mrr} onChange={set('mrr')} /></Field>}
+          {!manager && <Field label={K.budget} hint="Only you can see this."><input type="number" min="0" value={f.budget} onChange={set('budget')} /></Field>}
+          {!manager && <Field label={`${K.label} lead`} hint="The lead can add and edit cards."><select value={f.lead} onChange={set('lead')}><option value="">No lead</option>{staff.map((u) => <option key={u._id} value={u._id}>{u.name}</option>)}</select></Field>}
+          {!isProject && !manager && <Field label={kind === 'saas' ? 'Customers (subscribers)' : 'Customers (licences sold)'}><input type="number" min="0" value={f.customers} onChange={set('customers')} /></Field>}
+          {!isProject && !manager && <Field label={kind === 'saas' ? 'Monthly revenue (Rs)' : 'Revenue so far (Rs)'} hint="Only you can see this."><input type="number" min="0" value={f.mrr} onChange={set('mrr')} /></Field>}
         </div>
         {!project && <label className="check"><input type="checkbox" checked={f.starter} onChange={(e) => setF({ ...f, starter: e.target.checked })} />Add a ready-made set of phases (milestones) for a {K.label.toLowerCase()}. You can change them later.</label>}
-        <div><b>Team</b> <span className="muted small">(who can see this and take cards)</span></div>
+        {manager && <div className="kind-help">You will be the lead of this {K.label.toLowerCase()}. Choose the interns who work on it. They can then take cards that you give them.</div>}
+        <div><b>{manager ? 'Interns' : 'Team'}</b> <span className="muted small">(who can see this and take cards)</span></div>
         <div className="checks">{staff.map((u) => <label key={u._id} className="check"><input type="checkbox" checked={f.members.includes(u._id)} onChange={() => toggle(u._id)} />{u.name}<span className="muted small"> {u.designation || u.role}</span></label>)}</div>
       </form>
     </Modal>
@@ -107,12 +110,13 @@ export default function Projects({ kind = 'project' }) {
   const { user } = useAuth();
   const admin = user.role === 'admin';
   const base = admin ? '/admin/flow' : '/flow';
+  const canCreate = admin || user.internManager === true;
   const K = KINDS[kind];
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
-  const [creating, setCreating] = useState(admin && sp.get('new') === '1');
+  const [creating, setCreating] = useState(canCreate && sp.get('new') === '1');
   const state = useAsync(() => api.get(`/flow/projects?kind=${kind}${status ? `&status=${status}` : ''}`), [status, kind]);
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -121,7 +125,7 @@ export default function Projects({ kind = 'project' }) {
   }, [state.data, q]);
   return (
     <>
-      <div className="page-head"><div><h1>{K.plural}</h1><p className="sub">{K.short} {admin ? '' : `Only the ${K.plural.toLowerCase()} you are part of are shown.`}</p></div>{admin && <button className="btn primary" onClick={() => setCreating(true)}>New {K.label.toLowerCase()}</button>}</div>
+      <div className="page-head"><div><h1>{K.plural}</h1><p className="sub">{K.short} {admin ? '' : `Only the ${K.plural.toLowerCase()} you are part of are shown.`}</p></div>{canCreate && <button className="btn primary" onClick={() => setCreating(true)}>New {K.label.toLowerCase()}</button>}</div>
       <div style={{ marginBottom: 12 }}><FlowSearch base={base} /></div>
       <div className="tools" style={{ marginBottom: 14, gap: 8, flexWrap: 'wrap' }}>
         <input type="search" placeholder={`Search ${K.plural.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" style={{ maxWidth: 260 }} />
@@ -129,7 +133,7 @@ export default function Projects({ kind = 'project' }) {
       </div>
       <Loading state={state}>
         {state.data && (shown.length === 0 ? (
-          <div className="panel"><Empty title={q || status ? 'Nothing matches' : `No ${K.plural.toLowerCase()} yet`}>{q || status ? 'Try a different search or status.' : <><div style={{ maxWidth: 520, margin: '0 auto' }}>{K.defines}</div>{admin ? <p>Press New {K.label.toLowerCase()} to create one.</p> : <p>You have not been added to one yet.</p>}</>}</Empty></div>
+          <div className="panel"><Empty title={q || status ? 'Nothing matches' : `No ${K.plural.toLowerCase()} yet`}>{q || status ? 'Try a different search or status.' : <><div style={{ maxWidth: 520, margin: '0 auto' }}>{K.defines}</div>{canCreate ? <p>Press New {K.label.toLowerCase()} to create one.</p> : <p>You have not been added to one yet.</p>}</>}</Empty></div>
         ) : (
           <div className="proj-grid">
             {shown.map((p) => (
@@ -148,7 +152,7 @@ export default function Projects({ kind = 'project' }) {
           </div>
         ))}
       </Loading>
-      {creating && <ProjectForm kind={kind} onClose={() => setCreating(false)} onSaved={(p) => { setCreating(false); nav(`${base}/${KINDS[p.kind || 'project'].path}/${p._id}`); }} />}
+      {creating && <ProjectForm kind={kind} manager={!admin} onClose={() => setCreating(false)} onSaved={(p) => { setCreating(false); nav(`${base}/${KINDS[p.kind || 'project'].path}/${p._id}`); }} />}
     </>
   );
 }
