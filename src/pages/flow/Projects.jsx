@@ -60,6 +60,7 @@ export function ProjectForm({ project, kind: startKind, manager = false, onClose
 
   async function save(e) {
     e.preventDefault();
+    if (busy) return; // a double click or Enter while the server is slow must not send it twice
     setBusy(true); setError('');
     try {
       const body = {
