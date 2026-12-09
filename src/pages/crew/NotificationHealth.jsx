@@ -6,6 +6,31 @@ import { Empty, Loading } from '../../components.jsx';
 
 const ROLE = { student: 'Students', employee: 'Employees', intern: 'Interns', teacher: 'Teachers', admin: 'Admins' };
 
+// Looks for leftover or missing database indexes that can block new records.
+function DatabaseCheck() {
+  const toast = useToast();
+  const [r, setR] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function run() { setBusy(true); try { setR((await api.get('/admin/db-check')).problems); } catch (e) { toast(e.message, 'bad'); } setBusy(false); }
+  async function fix() {
+    if (!window.confirm('Remove the leftover indexes listed and create the missing ones? This is safe and takes a few seconds.')) return;
+    setBusy(true);
+    try { const x = await api.post('/admin/db-check/fix'); setR(x.problems); toast(x.problems.length ? 'Some differences remain' : 'Database indexes fixed'); } catch (e) { toast(e.message, 'bad'); }
+    setBusy(false);
+  }
+  return (
+    <div className="panel">
+      <div className="panel-head"><h2>Database check</h2><button className="btn sm" onClick={run} disabled={busy}>{busy ? 'Checking...' : 'Check now'}</button></div>
+      <div className="panel-pad stack">
+        <div className="muted small">Use this when saving something fails with "A record with this ... already exists" although it should not. It finds leftover or missing database indexes.</div>
+        {r && r.length === 0 && <span className="chip ok">All indexes are correct</span>}
+        {r && r.map((p) => <div key={p.model} className="small"><b>{p.collection}</b>{p.extra.length > 0 && <span className="chip bad" style={{ marginLeft: 6 }}>Leftover: {p.extra.join(', ')}</span>}{p.missing.length > 0 && <span className="chip warn" style={{ marginLeft: 6 }}>Missing: {p.missing.join(' | ')}</span>}</div>)}
+        {r && r.length > 0 && <div><button className="btn primary" onClick={fix} disabled={busy}>Fix now</button></div>}
+      </div>
+    </div>
+  );
+}
+
 const Check = ({ ok, title, fix }) => (
   <div className="list-row" style={{ alignItems: 'flex-start' }}>
     <span className={`chip ${ok ? 'ok' : 'bad'}`}>{ok ? 'Ready' : 'Missing'}</span>
@@ -40,6 +65,8 @@ export default function NotificationHealth() {
                 <div className="grow"><b>Server has been awake for</b><div className="muted small">If this number is small every time you look, the free server keeps going to sleep (the first page then takes up to a minute). Fix: a free timer at cron-job.org that opens /api/health every 10 minutes.</div></div>
               </div>
             </div>
+
+            <DatabaseCheck />
 
             <div className="panel">
               <div className="panel-head"><h2>Connections</h2></div>
