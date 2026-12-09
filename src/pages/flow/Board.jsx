@@ -116,7 +116,7 @@ export default function Board() {
             {tab === 'links' && <LinksShare project={d.project} canManage={d.canManage} admin={admin} reload={state.reload} />}
           </div>
 
-          {admin && <p style={{ marginTop: 24 }}><button className="btn ghost sm" onClick={removeProject}>Delete this {K.label.toLowerCase()}</button></p>}
+          {admin && <p style={{ marginTop: 24 }}><button className="btn danger" onClick={removeProject}>Delete this {K.label.toLowerCase()}</button></p>}
           {current && <TaskModal key={current._id} project={d.project} items={d.items} item={current} canManage={d.canManage} me={user._id} onClose={closeCard} onChanged={state.reload} />}
           {card?.create && <TaskModal project={d.project} items={d.items} item={null} initial={card.initial} canManage={d.canManage} me={user._id} onClose={closeCard} onChanged={state.reload} />}
           {editing && <ProjectForm project={d.project} manager={!admin} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); state.reload(); }} />}
