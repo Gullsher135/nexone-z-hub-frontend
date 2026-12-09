@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from './lib/auth.jsx';
 import { useToast } from './lib/toast.jsx';
 import { NotificationSettings } from './NotificationCenter.jsx';
-import { enablePush, isIos, isStandalone, pushState, pushSupported, syncPush } from './lib/push.js';
+import { canInstall, enablePush, isIos, isStandalone, onInstallChange, promptInstall, pushState, pushSupported, syncPush } from './lib/push.js';
 
 const DISMISS_KEY = 'nz_push_dismissed_at';
 const REASK_AFTER_MS = 3 * 24 * 60 * 60 * 1000; // asked again after 3 days: a missed "Turn on" should not hide it forever
@@ -17,11 +17,14 @@ export default function PushPrompt() {
   const [busy, setBusy] = useState(false);
   const [hidden, setHidden] = useState(recentlyDismissed);
   const [settings, setSettings] = useState(false);
+  const [installable, setInstallable] = useState(canInstall());
 
   useEffect(() => {
     if (!user) return;
     syncPush().finally(() => pushState().then(setState));
   }, [user]);
+
+  useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
 
   async function turnOn() {
     setBusy(true);
@@ -46,6 +49,7 @@ export default function PushPrompt() {
         <div className="alert warn" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="grow">Get notices, tasks and reminders on this device, even when the website is closed.</span>
           <button className="btn sm primary" onClick={turnOn} disabled={busy}>{busy ? 'Turning on...' : 'Turn on notifications'}</button>
+          {installable && !isStandalone() && <button className="btn sm" onClick={promptInstall}>Install the app</button>}
           <button className="btn sm" onClick={() => setSettings(true)}>More options</button>
           <button className="btn sm ghost" onClick={hide}>Later</button>
         </div>
