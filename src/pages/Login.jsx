@@ -35,6 +35,14 @@ export default function Login() {
   return (
     <div className="auth">
       <section className="auth-side">
+        <div className="login-art" aria-hidden="true">
+          <svg viewBox="0 0 200 160">
+            <path className="wire" d="M30 30H170L30 130H170" />
+            <path className="pulse" d="M30 30H170L30 130H170" />
+            {[[30, 30], [170, 30], [100, 80], [30, 130], [170, 130]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="8" style={{ animationDelay: `${i * 0.4}s` }} />)}
+          </svg>
+          <b>✓ Attendance</b><b>🎓 Learn</b><b>🚀 Projects</b>
+        </div>
         <div className="auth-brand">
           <img src="/hub-icon.svg" alt="NexoneZ Hub" />
           <span>NexoneZ Hub</span>

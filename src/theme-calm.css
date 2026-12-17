@@ -58,3 +58,31 @@ body::before{content:'';position:fixed;inset:-15%;z-index:-1;pointer-events:none
 .bento>.wide{grid-column:span 2}.bento>.full{grid-column:1/-1}
 .bento .bars{height:200px}
 @media(max-width:960px){.bento{grid-template-columns:minmax(0,1fr)}.bento>.wide{grid-column:auto}}
+
+/* login page */
+.auth{background:#0c0b1d}
+.auth-side{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#2a1fb8,#5b33d6,#8a3ff5,#d9468f,#2a1fb8);background-size:300% 300%;animation:flow 14s ease infinite}
+@keyframes flow{50%{background-position:100% 100%}}
+.auth-side>div:not(.login-art){animation:up .7s .15s both}
+.auth-card{padding:32px;max-width:430px;position:relative;animation:up .7s both}
+.auth-card::after{content:'';position:absolute;inset:-2px;border-radius:22px;padding:2px;pointer-events:none;background:linear-gradient(90deg,#3b6cff,#14c8b0,#ffd84d,#f0509b,#3b6cff);background-size:300%;animation:slide 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes slide{to{background-position:300%}}
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+.auth-card .btn.primary{background:linear-gradient(100deg,#5b45e8 35%,#c255e8 50%,#5b45e8 65%);background-size:250%;animation:slide 4s linear infinite}
+.product-of.on-dark{--ink:#16143a;--ink-3:#5d5b83}
+.login-art{position:absolute;top:24px;right:24px;width:min(44%,300px);height:260px;z-index:-1}
+.login-art svg{width:100%;overflow:visible}
+.login-art path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+.login-art .wire{stroke:rgba(255,255,255,.25)}
+.login-art .pulse{stroke:#ffd84d;stroke-dasharray:40 420;animation:run 3s linear infinite}
+@keyframes run{from{stroke-dashoffset:460}to{stroke-dashoffset:0}}
+.login-art circle{fill:#fff;transform-box:fill-box;transform-origin:center;animation:beat 2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.45);fill:#ffd84d}}
+.login-art b{position:absolute;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);white-space:nowrap;animation:bob 4s ease-in-out infinite}
+.login-art b:nth-of-type(1){left:-12%;top:62%}
+.login-art b:nth-of-type(2){right:4%;top:76%;animation-delay:-1.3s}
+.login-art b:nth-of-type(3){left:8%;top:90%;animation-delay:-2.6s}
+@keyframes bob{50%{transform:translateY(-12px) rotate(3deg)}}
+@media(max-width:960px),(max-height:700px){.login-art{display:none}}
+@media(max-width:720px){.auth-card{padding:22px}}
+@media(prefers-reduced-motion:reduce){*::after{animation:none!important}}
