@@ -13,6 +13,7 @@ export default function CrewLayout() {
     { to: '/tasks', label: 'My tasks', icon: Icon.check },
     { to: '/flow', label: 'Project work', icon: Icon.book },
     { to: '/notices', label: 'Notices', icon: Icon.leave },
+    { to: '/plan', label: 'My plan', icon: Icon.check },
     { to: '/team', label: 'Team', icon: Icon.people },
     { to: '/payslips', label: 'Payslips', icon: Icon.chart },
     { to: '/letters', label: 'My letters', icon: Icon.book },

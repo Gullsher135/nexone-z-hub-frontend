@@ -1,3 +1,5 @@
+import { MarkHint } from '../Extras.jsx';
+import AiButton from '../../AiButton.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api.js';
@@ -680,6 +682,7 @@ function QuizForm({ course, item, onClose, onSaved }) {
               </div>
             );
           })}
+          <AiButton type="quiz" label="Make questions with AI (type a title first)" input={[f.title, f.description].filter(Boolean).join('\n')} onResult={(d) => setF((v) => ({ ...v, rows: [...v.rows.filter((r) => r.row !== 'q' || r.text.trim()), ...d.questions.slice(0, 5).map((q) => ({ ...blankQ('mcq'), ...q }))] }))} />
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             {weekly && <button type="button" className="btn" onClick={() => addRow(blankSection())}>Add section</button>}
             <button type="button" className="btn" onClick={() => addRow(blankQ('mcq'))}>Add multiple choice</button>
@@ -756,6 +759,7 @@ function MarkAttempt({ attemptId, onClose, onSaved }) {
                       <div className="muted small">Student's answer</div>
                       <pre className={`sub-text ${q.type === 'code' ? 'mono' : ''}`} style={{ margin: 0, fontFamily: q.type === 'code' ? undefined : 'inherit' }}>{r.text?.trim() ? r.text : 'No answer'}</pre>
                       {q.modelAnswer && <div className="model-ans"><b>Model answer:</b> {q.modelAnswer}</div>}
+                      <MarkHint attempt={attemptId} question={id} onUse={(v) => setM(id, v)} />
                       <div className="mark-box">
                         <Field label={`Marks (of ${q.points})`}><input type="number" min="0" max={q.points} step="0.5" value={edit[id]?.marks ?? ''} onChange={(e) => setM(id, { marks: e.target.value })} /></Field>
                         <Field label="Feedback (optional)"><input type="text" value={edit[id]?.feedback ?? ''} onChange={(e) => setM(id, { feedback: e.target.value })} maxLength={1000} /></Field>

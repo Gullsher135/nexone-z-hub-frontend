@@ -13,6 +13,7 @@ import CrewLayout from './layouts/CrewLayout.jsx';
 import AdminCrewLayout from './layouts/AdminCrewLayout.jsx';
 import LearnAdminLayout from './layouts/LearnAdminLayout.jsx';
 import StudentLayout from './layouts/StudentLayout.jsx';
+import Coach from './pages/learn/Coach.jsx';
 
 // Each screen is loaded only when it is opened, so the first visit downloads far less.
 const Scan = lazy(() => import('./pages/Scan.jsx'));
@@ -61,6 +62,8 @@ const LearnAdminHome = lazy(() => import('./pages/learn/LearnAdminHome.jsx'));
 const CourseManage = lazy(() => import('./pages/learn/CourseManage.jsx'));
 const Teachers = lazy(() => import('./pages/learn/Teachers.jsx'));
 const ShareProject = lazy(() => import('./pages/ShareProject.jsx'));
+const MyPlan = lazy(() => import('./pages/Smart.jsx'));
+const Analyser = lazy(() => import('./pages/Smart.jsx').then((m) => ({ default: m.Analyser })));
 const StudentHome = lazy(() => import('./pages/learn/StudentHome.jsx'));
 const MyCourses = lazy(() => import('./pages/learn/MyCourses.jsx'));
 const CoursePlayer = lazy(() => import('./pages/learn/CoursePlayer.jsx'));
@@ -115,6 +118,7 @@ export default function App() {
           <Route path="certificates" element={<Certificates />} />
           <Route path="competitions" element={<MyCompetitions />} />
           <Route path="fees" element={<MyFees />} />
+          <Route path="plan" element={<MyPlan />} />
           <Route path="notices" element={<Notices />} />
           <Route path="account" element={<Account />} />
         </Route>
@@ -122,6 +126,8 @@ export default function App() {
 
       <Route element={<Protected role="teach" />}>
         <Route path="/teach" element={<LearnAdminLayout teach />}>
+          <Route path="coach" element={<Coach teach />} />
+          <Route path="plan" element={<MyPlan faculty />} />
           <Route index element={<LearnAdminHome teach />} />
           <Route path="attendance" element={<ClassAttendance teach />} />
           <Route path="competitions" element={<Competitions teach />} />
@@ -139,6 +145,7 @@ export default function App() {
           <Route path="tasks" element={<MyTasks />} />
           <Route path="notices" element={<Notices />} />
           <Route path="team" element={<Team />} />
+          <Route path="plan" element={<MyPlan />} />
           <Route path="payslips" element={<Payslips />} />
           <Route path="letters" element={<MyLetters />} />
           <Route path="profile" element={<Profile />} />
@@ -190,6 +197,7 @@ export default function App() {
           <Route path="letters" element={<AdminLetters />} />
         </Route>
         <Route path="/admin/learn" element={<LearnAdminLayout />}>
+          <Route path="coach" element={<Coach />} />
           <Route index element={<LearnAdminHome />} />
           <Route path="competitions" element={<Competitions />} />
           <Route path="competitions/:id" element={<CompetitionDetail />} />
@@ -197,6 +205,7 @@ export default function App() {
           <Route path=":id" element={<CourseManage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
+          <Route path="analyser" element={<Analyser />} />
           <Route index element={<Dashboard />} />
           <Route path="today" element={<Board />} />
           <Route path="people" element={<People />} />

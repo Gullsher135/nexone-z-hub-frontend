@@ -1,3 +1,5 @@
+import { Why } from '../Extras.jsx';
+import { LessonHelp } from '../Smart.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api.js';
@@ -66,6 +68,7 @@ function Lessons({ data, course, reload }) {
         {embed && <div className="video"><iframe src={embed} title={lesson.title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy" /></div>}
         {lesson.url && !embed && <p><a className="btn" href={lesson.url} target="_blank" rel="noreferrer noopener">Open {lesson.type === 'file' ? 'file' : 'link'}</a></p>}
         {lesson.content && <div className="prose">{lesson.content}</div>}
+        {lesson.content && <LessonHelp key={lesson._id} course={window.location.pathname.split('/').pop()} lesson={lesson._id} />}
         <div className="row lesson-actions">
           <button className="btn" disabled={idx === 0} onClick={() => setCurrent(flat[idx - 1]._id)}>Previous</button>
           <div className="grow" />
@@ -345,6 +348,7 @@ function MyResult({ attemptId, onClose }) {
                           {r.feedback && <div className="small">Teacher: {r.feedback}</div>}
                         </>
                       )}
+                      {q.correctIndex !== undefined && auto && r.choice !== q.correctIndex && <Why attempt={attemptId} question={q._id} />}
                     </div>
                   );
                 })}

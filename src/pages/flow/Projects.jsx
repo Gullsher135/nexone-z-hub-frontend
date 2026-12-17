@@ -8,6 +8,7 @@ import { Empty, Field, Loading, Modal, ProgressBar } from '../../components.jsx'
 import { fmtDate, rs } from '../../lib/format.js';
 import FlowSearch from './FlowSearch.jsx';
 import { KINDS, KIND_ORDER, KindChip, PROJECT_STATUS, PROJECT_TONE, RagChip, STAGES, STAGE_TONE } from './shared.jsx';
+import AiButton from '../../AiButton.jsx';
 
 // Step 1 of creating: explains the three kinds in plain words so the right one is picked.
 function KindChooser({ onPick, onClose }) {
@@ -85,6 +86,7 @@ export function ProjectForm({ project, kind: startKind, manager = false, onClose
         {project && <Field label="Type" hint="Change this only if it was created as the wrong type."><select value={kind} onChange={(e) => setKind(e.target.value)}>{KIND_ORDER.map((k) => <option key={k} value={k}>{KINDS[k].label}</option>)}</select></Field>}
         <Field label={`${K.label} name`}><input type="text" value={f.name} onChange={set('name')} required autoFocus /></Field>
         <Field label="Description"><textarea rows="3" value={f.description} onChange={set('description')} /></Field>
+        <AiButton type="project" input={`${f.name}\n${f.description}`} onResult={(d) => setF((v) => ({ ...v, description: d.text }))} />
         <div className="grid2">
           {isProject && !manager && <Field label="Client"><select value={f.client} onChange={set('client')}><option value="">No client (internal)</option>{(clients.data?.items || []).map((c) => <option key={c._id} value={c._id}>{c.name}{c.company ? ` (${c.company})` : ''}</option>)}</select></Field>}
           <Field label="Status"><select value={f.status} onChange={set('status')}>{Object.entries(PROJECT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>

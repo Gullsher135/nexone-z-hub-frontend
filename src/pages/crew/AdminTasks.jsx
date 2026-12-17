@@ -5,6 +5,7 @@ import { useToast } from '../../lib/toast.jsx';
 import { Empty, Field, Loading, Modal, Tabs } from '../../components.jsx';
 import { TaskCard } from './MyTasks.jsx';
 import { todayKey } from '../../lib/format.js';
+import AiButton from '../../AiButton.jsx';
 
 function TaskForm({ item, people, onClose, onSaved }) {
   const toast = useToast();
@@ -25,6 +26,7 @@ function TaskForm({ item, people, onClose, onSaved }) {
         {error && <div className="alert bad full" role="alert">{error}</div>}
         <Field label="Task" full><input type="text" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required autoFocus /></Field>
         <Field label="Details" full><textarea rows={4} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+        <AiButton type="task" input={`${f.title}\n${f.description}`} onResult={(d) => setF((v) => ({ ...v, description: d.text }))} />
         <Field label="Assign to"><select value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} required><option value="">Choose a person</option>{people.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}</select></Field>
         <Field label="Priority"><select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></Field>
         <Field label="Due date"><input type="date" value={f.dueDate} min={todayKey()} onChange={(e) => setF({ ...f, dueDate: e.target.value })} /></Field>
