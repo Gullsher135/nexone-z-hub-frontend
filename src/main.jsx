@@ -7,6 +7,7 @@ import { ToastProvider } from './lib/toast.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { registerWorker } from './lib/push.js';
 import './styles.css';
+import './theme-calm.css';
 
 registerWorker();
 

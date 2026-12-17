@@ -132,6 +132,10 @@ export default function Projects({ kind = 'project' }) {
         <input type="search" placeholder={`Search ${K.plural.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" style={{ maxWidth: 260 }} />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter"><option value="">Every status</option>{Object.entries(PROJECT_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       </div>
+      <div className="tabs" role="navigation" aria-label="Type">
+        {KIND_ORDER.map((k) => <button type="button" key={k} className={k === kind ? 'on' : ''} aria-current={k === kind ? 'page' : undefined} onClick={() => nav(`${base}/${KINDS[k].path}`)}>{KINDS[k].label}</button>)}
+      </div>
+      <p className="kind-def" style={{ marginBottom: 16 }}>{K.defines}</p>
       <Loading state={state}>
         {state.data && (shown.length === 0 ? (
           <div className="panel"><Empty title={q || status ? 'Nothing matches' : `No ${K.plural.toLowerCase()} yet`}>{q || status ? 'Try a different search or status.' : <><div style={{ maxWidth: 520, margin: '0 auto' }}>{K.defines}</div>{canCreate ? <p>Press New {K.label.toLowerCase()} to create one.</p> : <p>You have not been added to one yet.</p>}</>}</Empty></div>

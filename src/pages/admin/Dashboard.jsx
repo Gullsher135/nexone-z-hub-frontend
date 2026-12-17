@@ -42,8 +42,9 @@ export default function Dashboard() {
                 ))}
               </div>
 
-              <div className="dash-grid">
-                <div className="panel">
+              <div className="bento">
+
+                <div className="panel wide">
                   <div className="panel-head"><h2>Staff in the last 7 days</h2></div>
                   <div className="bars" style={{ paddingBottom: 14 }}>
                     {d.trend.map((t) => (
@@ -71,9 +72,8 @@ export default function Dashboard() {
                     <Link to="/admin/classes"><b>{d.students.presentToday}</b></Link>
                   </div>
                 </div>
-              </div>
 
-              <div className="panel" style={{ marginTop: 20 }}>
+              <div className="panel full">
                 <div className="panel-head"><h2>Latest check-ins today</h2></div>
                 {d.recent.length === 0 ? (
                   <Empty title="Nobody has checked in yet">Entries appear here as soon as someone checks in.</Empty>
@@ -90,6 +90,7 @@ export default function Dashboard() {
                     </div>
                   ))
                 )}
+              </div>
               </div>
             </>
           );

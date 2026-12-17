@@ -3,6 +3,8 @@ import { useAuth } from '../lib/auth.jsx';
 import { Icon } from '../components.jsx';
 import { ProductOf, TimeBrand } from '../brand.jsx';
 
+import CommandPalette, { toggleTheme } from '../CommandPalette.jsx';
+
 const baseTabs = [
   { to: '/time', label: 'Today', icon: Icon.clock, end: true },
   { to: '/time/history', label: 'History', icon: Icon.chart },
@@ -23,12 +25,14 @@ export default function StaffLayout() {
           </nav>
           <div className="grow" />
           <span className="muted small nowrap user-name">{user.name}</span>
+          <button className="btn sm" aria-label="Switch light or dark theme" onClick={toggleTheme}>◐</button>
           <button className="btn sm" onClick={logout}>Log out</button>
         </div>
       </header>
       <main className="staff-main">
         <Outlet />
       </main>
+      <CommandPalette items={tabs} links={{}} />
       <footer className="staff-foot">
         <ProductOf />
       </footer>

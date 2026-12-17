@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { Icon } from '../components.jsx';
 import { ModuleSwitch, ProductOf, moduleOf } from '../brand.jsx';
+import CommandPalette, { toggleTheme } from '../CommandPalette.jsx';
 import PushPrompt from '../PushPrompt.jsx';
 import { NotificationBell } from '../NotificationCenter.jsx';
 
@@ -34,6 +35,7 @@ export default function Shell({ module, items, links, accountPath, rootPath, hid
         <button className="icon-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>{Icon.menu}</button>
         <img className="mbar-logo" src={mod.icon} alt={mod.name} />
         <div className="mbar-title grow">{current?.label || mod.name}</div>
+        <button className="link-btn small" aria-label="Switch light or dark theme" onClick={toggleTheme}>◐</button>
         <NotificationBell variant="icon" />
       </header>
       <div className={`scrim ${open ? 'on' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
@@ -58,6 +60,7 @@ export default function Shell({ module, items, links, accountPath, rootPath, hid
           <div className="small" style={{ fontWeight: 600 }}>{user.name}</div>
           <div className="row" style={{ marginTop: 8 }}>
             <NotificationBell variant="link" />
+            <button className="link-btn small" aria-label="Switch light or dark theme" onClick={toggleTheme}>Theme</button>
             <Link to={accountPath} className="small">Password</Link>
             <button className="link-btn small" onClick={logout}>Log out</button>
           </div>
@@ -67,6 +70,13 @@ export default function Shell({ module, items, links, accountPath, rootPath, hid
         <PushPrompt />
         <Outlet />
       </main>
+      <nav className="tabbar" aria-label="Quick">
+        {items.filter((i) => !i.sep).slice(0, 4).map((i) => (
+          <NavLink key={i.to} to={i.to} end={i.end}>{i.icon}<span>{i.label}</span></NavLink>
+        ))}
+        <button onClick={() => setOpen(true)} aria-label="More menu items">{Icon.menu}<div>More</div></button>
+      </nav>
+      <CommandPalette items={items} links={links} />
     </div>
   );
 }
