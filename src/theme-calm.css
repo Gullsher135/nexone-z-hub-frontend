@@ -86,3 +86,20 @@ body::before{content:'';position:fixed;inset:-15%;z-index:-1;pointer-events:none
 @media(max-width:960px),(max-height:700px){.login-art{display:none}}
 @media(max-width:720px){.auth-card{padding:22px}}
 @media(prefers-reduced-motion:reduce){*::after{animation:none!important}}
+
+/* mobile fixes */
+.alert.info,.alert.warn,.alert.bad,.alert.ok{border-color:currentColor}
+:root[data-theme=dark] .alert.info{color:#bcd7ff}
+:root[data-theme=dark] .alert.warn{color:#ffd99a}
+:root[data-theme=dark] .alert.bad{color:#ffc2cc}
+:root[data-theme=dark] .alert.ok{color:#a6f0cf}
+.side-foot .row{flex-wrap:wrap;gap:6px 16px;align-items:center}
+.side-foot .row>*{font-size:13px;font-weight:600}
+.hub .staff-foot{margin-top:0;padding:8px 16px calc(32px + env(safe-area-inset-bottom))}
+@media(max-width:960px){
+  .side{background:var(--surface)}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 2px;border-radius:12px;color:var(--ink-3);font:inherit;font-size:11px;font-weight:600;line-height:1.15;text-align:center;min-width:0}
+  .tabbar a.active{color:var(--indigo-d);background:var(--indigo-t)}
+  .tabbar span,.tabbar button div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:anywhere;font-size:11px}
+  .tabbar svg{flex:none}
+}

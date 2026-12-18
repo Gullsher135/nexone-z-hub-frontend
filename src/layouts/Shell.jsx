@@ -71,7 +71,7 @@ export default function Shell({ module, items, links, accountPath, rootPath, hid
         <Outlet />
       </main>
       <nav className="tabbar" aria-label="Quick">
-        {items.filter((i) => !i.sep).slice(0, 4).map((i) => (
+        {items.filter((i) => !i.sep && i.to !== '/hub').slice(0, 4).map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end}>{i.icon}<span>{i.label}</span></NavLink>
         ))}
         <button onClick={() => setOpen(true)} aria-label="More menu items">{Icon.menu}<div>More</div></button>
