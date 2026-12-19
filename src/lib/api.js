@@ -20,6 +20,7 @@ async function request(method, path, body, { raw = false } = {}) {
       method,
       headers: {
         ...(body ? { 'Content-Type': 'application/json' } : {}),
+        'x-lang': localStorage.getItem('nz_lang') || 'auto',
         ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -40,7 +41,10 @@ async function request(method, path, body, { raw = false } = {}) {
   }
   if (!res.ok) {
     if (res.status === 401 && getToken()) window.dispatchEvent(new Event('nz-unauthorized'));
-    throw new Error(data?.message || `Request failed (${res.status})`);
+    const err = new Error(data?.message || `Request failed (${res.status})`);
+    err.code = data?.code;
+    err.status = res.status;
+    throw err;
   }
   return data;
 }

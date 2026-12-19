@@ -16,15 +16,17 @@ export default function AdminLeaves() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function submit() {
+  async function submit(override = false) {
     setBusy(true);
     try {
-      await api.patch(`/leaves/${review.leave._id}/review`, { status: review.decision, reviewNote: note });
+      await api.patch(`/leaves/${review.leave._id}/review`, { status: review.decision, reviewNote: note, ...(override ? { override: true } : {}) });
       toast(review.decision === 'approved' ? 'Leave approved' : 'Leave rejected');
       setReview(null);
       setNote('');
       state.reload();
     } catch (e) {
+      // Over the yearly quota: the admin can still approve it on purpose.
+      if (e.code === 'QUOTA_EXCEEDED' && window.confirm(`${e.message}\n\nApprove anyway?`)) return submit(true);
       toast(e.message, 'bad');
     } finally {
       setBusy(false);
@@ -86,7 +88,7 @@ export default function AdminLeaves() {
       {review && (
         <Modal title={review.decision === 'approved' ? 'Approve leave' : 'Reject leave'} onClose={() => setReview(null)}
           footer={<><button className="btn" onClick={() => setReview(null)}>Cancel</button>
-            <button className={`btn ${review.decision === 'approved' ? 'primary' : 'danger'}`} onClick={submit} disabled={busy}>
+            <button className={`btn ${review.decision === 'approved' ? 'primary' : 'danger'}`} onClick={() => submit()} disabled={busy}>
               {review.decision === 'approved' ? 'Approve' : 'Reject'}
             </button></>}>
           <p style={{ marginBottom: 14 }}>

@@ -29,6 +29,7 @@ const LESSON_TYPES = [
   { value: 'video', label: 'Video link' },
   { value: 'link', label: 'Web link' },
   { value: 'file', label: 'File link' },
+  { value: 'class', label: 'Class note (physical class)' },
 ];
 const swap = (arr, i, j) => {
   const a = [...arr];
@@ -101,13 +102,21 @@ function Curriculum({ course, reload }) {
                       </select>
                     </Field>
                     <Field label="Minutes"><input type="number" min="0" value={l.durationMin ?? ''} onChange={(e) => change((x) => { x[si].lessons[li].durationMin = e.target.value ? Number(e.target.value) : undefined; return x; })} /></Field>
+                    {l.type === 'class' && (
+                      <>
+                        <Field label="Class date"><input type="date" value={l.classDate || ''} onChange={(e) => change((x) => { x[si].lessons[li].classDate = e.target.value || undefined; return x; })} /></Field>
+                        <Field label="Slides, photos of the board, code files" full hint="Upload what you used in class: PDF slides, a photo of the whiteboard, code files. Students download them from the course page, and the AI can read PDFs and photos to make a quiz.">
+                          <FilePicker course={course._id} kind="lesson" max={8} files={l.files || []} onChange={(files) => change((x) => { x[si].lessons[li].files = files; return x; })} />
+                        </Field>
+                      </>
+                    )}
                     {(l.type || 'reading') !== 'reading' && (
-                      <Field label="Link" full hint={l.type === 'video' ? 'A YouTube, Vimeo or Google Drive video link.' : 'Starts with https://'}>
+                      <Field label={l.type === 'class' ? 'Link (optional)' : 'Link'} full hint={l.type === 'video' ? 'A YouTube, Vimeo or Google Drive video link.' : 'Starts with https://'}>
                         <input type="url" value={l.url || ''} onChange={(e) => change((x) => { x[si].lessons[li].url = e.target.value; return x; })} placeholder="https://" />
                       </Field>
                     )}
-                    <Field label={(l.type || 'reading') === 'reading' ? 'Lesson text' : 'Notes (optional)'} full>
-                      <textarea rows={(l.type || 'reading') === 'reading' ? 9 : 3} value={l.content || ''} onChange={(e) => change((x) => { x[si].lessons[li].content = e.target.value; return x; })} />
+                    <Field label={l.type === 'class' ? 'What was taught in this class' : (l.type || 'reading') === 'reading' ? 'Lesson text' : 'Notes (optional)'} full hint={l.type === 'class' ? 'A short summary or the main points: topics, definitions, examples. The more you write, the better the AI quiz.' : undefined}>
+                      <textarea rows={(l.type || 'reading') === 'reading' || l.type === 'class' ? 9 : 3} value={l.content || ''} onChange={(e) => change((x) => { x[si].lessons[li].content = e.target.value; return x; })} />
                     </Field>
                   </div>
                 )}
@@ -538,6 +547,48 @@ function rowsFromImport(data) {
   return rows;
 }
 
+// Makes a draft quiz from a class note (its text, plus the slides or photos attached to it). The teacher checks it before saving.
+function AiFromNotes({ course, kind, onQuestions }) {
+  const toast = useToast();
+  const lessons = (course.sections || []).flatMap((s) => (s.lessons || []).map((l) => ({ ...l, section: s.title }))).filter((l) => l._id && (l.type === 'class' || l.content || (l.files || []).length));
+  const [ids, setIds] = useState([]);
+  const [count, setCount] = useState(5);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const toggle = (id) => setIds((x) => (x.includes(id) ? x.filter((i) => i !== id) : [...x, id].slice(0, 5)));
+  async function go() {
+    setBusy(true);
+    try {
+      const r = await api.post(`/lms/courses/${course._id}/ai-quiz`, { lessonIds: ids, text, count: Number(count), kind });
+      onQuestions(r.questions, r.title);
+      toast(`${r.questions.length} questions added. Please check them before saving.`);
+    } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); }
+  }
+  return (
+    <details className="panel panel-pad" style={{ margin: '8px 0' }}>
+      <summary><b>✨ Make a quiz from my class notes</b></summary>
+      <div className="stack" style={{ marginTop: 10 }}>
+        {lessons.length === 0
+          ? <div className="muted small">No class notes yet. Add a "Class note" lesson in the Lessons tab, or just type what you taught below.</div>
+          : (
+            <div className="stack" style={{ gap: 4 }}>
+              <div className="small">Choose up to 5 class notes:</div>
+              {lessons.map((l) => (
+                <label className="check" key={l._id}><input type="checkbox" checked={ids.includes(String(l._id))} onChange={() => toggle(String(l._id))} /> {l.title}{l.classDate ? ` · ${fmtDate(l.classDate)}` : ''}{(l.files || []).length ? ` · ${(l.files || []).length} file(s)` : ''}</label>
+              ))}
+            </div>
+          )}
+        <Field label="Or type what was taught today" full><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Today we covered HTML forms: input types, labels, the action and method attributes..." /></Field>
+        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+          <label className="small">Questions <input type="number" min="1" max="15" value={count} onChange={(e) => setCount(e.target.value)} style={{ width: 70 }} /></label>
+          <button type="button" className="btn primary" onClick={go} disabled={busy || (!ids.length && !text.trim())}>{busy ? 'Thinking...' : 'Make questions'}</button>
+        </div>
+        <div className="muted small">Uses free Google AI. It reads your class note text, and PDFs or photos attached to it. Always read the questions and fix any mistake before saving.</div>
+      </div>
+    </details>
+  );
+}
+
 function QuizForm({ course, item, onClose, onSaved }) {
   const toast = useToast();
   const full = useAsync(() => (item ? api.get(`/lms/quizzes/${item._id}`) : Promise.resolve(null)), [item?._id]);
@@ -682,6 +733,7 @@ function QuizForm({ course, item, onClose, onSaved }) {
               </div>
             );
           })}
+          <AiFromNotes course={course} kind={f.kind} onQuestions={(qs, title) => setF((v) => ({ ...v, title: v.title || title, rows: [...v.rows.filter((r) => r.row !== 'q' || r.text.trim()), ...qs.map((q) => ({ ...blankQ(q.type), ...q }))] }))} />
           <AiButton type="quiz" label="Make questions with AI (type a title first)" input={[f.title, f.description].filter(Boolean).join('\n')} onResult={(d) => setF((v) => ({ ...v, rows: [...v.rows.filter((r) => r.row !== 'q' || r.text.trim()), ...d.questions.slice(0, 5).map((q) => ({ ...blankQ('mcq'), ...q }))] }))} />
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             {weekly && <button type="button" className="btn" onClick={() => addRow(blankSection())}>Add section</button>}

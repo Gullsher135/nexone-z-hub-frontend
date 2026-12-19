@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import More from './More.jsx';
 import { Assist, Calendar, Doubts, Daily, Watch, Templates, Team } from './Extras.jsx';
 import { api } from '../lib/api.js';
 import { useAsync } from '../lib/useAsync.js';
@@ -108,6 +109,7 @@ export default function MyPlan({ faculty = false }) {
         {answer && <div style={pre}>{answer}</div>}
       </section>
       <Assist />
+      <More />
       <Daily />
       <Doubts />
       {faculty && <><Watch /><Templates /></>}

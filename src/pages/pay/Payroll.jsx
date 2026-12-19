@@ -3,7 +3,7 @@ import { api } from '../../lib/api.js';
 import { useAsync } from '../../lib/useAsync.js';
 import { useToast } from '../../lib/toast.jsx';
 import { Empty, Field, Loading, Modal } from '../../components.jsx';
-import { METHOD_LABEL, monthLabel, rs, todayKey } from '../../lib/format.js';
+import { METHOD_LABEL, fmtDate, monthLabel, rs, todayKey } from '../../lib/format.js';
 
 function Adjust({ slip, onClose, onSaved }) {
   const toast = useToast();
@@ -61,7 +61,7 @@ export default function Payroll() {
     setBusy(true);
     try {
       const r = await api.post('/pay/payroll/generate', { month });
-      toast(`Payroll ready: ${r.created} new, ${r.updated} refreshed`);
+      toast(`Payroll ready: ${r.created} new, ${r.updated} refreshed${r.skipped?.length ? `, ${r.skipped.length} not due this period` : ''}`);
       state.reload();
     } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); }
   }
@@ -72,7 +72,7 @@ export default function Payroll() {
 
   return (
     <>
-      <div className="page-head"><div><h1>Payroll</h1><p className="sub">Salaries worked out from attendance. Review, adjust, then mark each one paid.</p></div></div>
+      <div className="page-head"><div><h1>Payroll</h1><p className="sub">Salaries worked out from attendance. Review, adjust, then mark each one paid.{d?.period && <> This payslip covers <b>{fmtDate(d.period.from)} to {fmtDate(d.period.to)}</b>.</>}</p></div></div>
       <div className="tools" style={{ marginBottom: 14 }}>
         <input type="month" value={month} max={todayKey().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} aria-label="Month" />
         <button className="btn primary" onClick={generate} disabled={busy}>{busy ? 'Working...' : d?.items.length ? 'Refresh drafts' : 'Generate payroll'}</button>
@@ -87,11 +87,12 @@ export default function Payroll() {
             </div>
             <div className="panel table-wrap">
               <table className="table cards">
-                <thead><tr><th>Person</th><th className="r">Days</th><th className="r">Gross</th><th className="r">Deductions</th><th className="r">Net</th><th>Status</th><th className="r"> </th></tr></thead>
+                <thead><tr><th>Person</th><th className="r">Days</th><th className="r">Before joining</th><th className="r">Gross</th><th className="r">Deductions</th><th className="r">Net</th><th>Status</th><th className="r"> </th></tr></thead>
                 <tbody>{d.items.map((s) => (
                   <tr key={s._id}>
                     <td className="full"><div className="title" style={{ fontWeight: 600 }}>{s.user.name}</div><div className="muted small">{s.user.code}</div></td>
                     <td className="r">{s.paidDays}/{s.workingDays}{s.absentDays ? <span className="muted small"> ({s.absentDays} absent)</span> : ''}</td>
+                    <td className="r">{s.notEmployedDays ? <span title="Working days of the period before they started">{s.notEmployedDays} day{s.notEmployedDays > 1 ? 's' : ''}{s.notEmployedDeduction ? ` (-${rs(s.notEmployedDeduction)})` : ''}</span> : <span className="muted">-</span>}{s.firstPeriod && <div className="chip warn" style={{ marginTop: 2 }}>First period</div>}</td>
                     <td className="r num">{rs(s.gross)}</td>
                     <td className="r num">{rs(s.deductions)}</td>
                     <td className="r num"><b>{rs(s.net)}</b></td>

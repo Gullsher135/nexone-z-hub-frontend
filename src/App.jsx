@@ -1,3 +1,4 @@
+import Public from './pages/Public.jsx';
 import { Suspense, lazy } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth.jsx';
@@ -81,6 +82,10 @@ function Protected({ role }) {
   }
   const isAdmin = user.role === 'admin';
   const isStudent = user.role === 'student';
+  // Someone still on the temporary password may only open their Account page (the server enforces this too).
+  if (user.mustChangePassword && !location.pathname.endsWith('/account')) {
+    return <Navigate to={isAdmin ? '/admin/account' : isStudent ? '/learn/account' : user.role === 'teacher' ? '/teach/account' : '/account'} replace />;
+  }
   if (role === 'student') return isStudent ? <Outlet /> : <Navigate to={isAdmin ? '/hub' : '/'} replace />;
   if (isStudent) return <Navigate to="/learn" replace />;
   // The teacher portal is open to teacher-only logins and to employees/interns with teacher access.
@@ -102,6 +107,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/office-sync/:key" element={<OfficeSync />} />
       <Route path="/verify" element={<Verify />} />
+      <Route path="/parent/:token" element={<Public kind="parent" />} />
+      <Route path="/p/:slug" element={<Public kind="portfolio" />} />
       <Route element={<Protected />}>
         <Route path="/print/receipt/:id" element={<Receipt />} />
         <Route path="/print/payslip/:id" element={<PayslipDoc />} />

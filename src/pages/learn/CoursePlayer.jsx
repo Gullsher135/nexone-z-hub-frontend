@@ -65,6 +65,8 @@ function Lessons({ data, course, reload }) {
       <article className="lesson panel panel-pad">
         <div className="muted small">{lesson.section} · Lesson {idx + 1} of {flat.length}{lesson.durationMin ? ` · ${lesson.durationMin} min` : ''}</div>
         <h2 style={{ margin: '4px 0 14px' }}>{lesson.title}</h2>
+        {lesson.type === 'class' && <div className="muted small" style={{ marginBottom: 10 }}>Class note{lesson.classDate ? ` · taught on ${fmtDate(lesson.classDate, true)}` : ''}. Attend the class in person; these are the notes and files from it.</div>}
+        {lesson.type === 'class' && (lesson.files || []).length > 0 && <div style={{ marginBottom: 12 }}><FileList files={lesson.files} /></div>}
         {embed && <div className="video"><iframe src={embed} title={lesson.title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy" /></div>}
         {lesson.url && !embed && <p><a className="btn" href={lesson.url} target="_blank" rel="noreferrer noopener">Open {lesson.type === 'file' ? 'file' : 'link'}</a></p>}
         {lesson.content && <div className="prose">{lesson.content}</div>}
