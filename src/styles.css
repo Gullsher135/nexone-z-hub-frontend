@@ -891,3 +891,12 @@ textarea.mono, .mono textarea { font-family: ui-monospace, SFMono-Regular, Menlo
 @media (pointer: coarse) {
   .btn.sm { min-height: 44px; }
 }
+
+/* ---- fix: notification panel was drawn under the page's rotated chips ---- */
+/* The sidebar is sticky, so it is its own layer; the bell panel lives inside it and its z-index only counted there.
+   Giving the sidebar a layer above the page content (and below windows, which are 50) lifts the panel with it. */
+@media (min-width: 961px) {
+  .side { z-index: 30; }
+}
+/* the unread count sat on top of the word "Notifications" in the sidebar footer */
+.bell-link .bell-badge { position: static; margin-left: 6px; }
