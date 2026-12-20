@@ -868,3 +868,14 @@ textarea.mono, .mono textarea { font-family: ui-monospace, SFMono-Regular, Menlo
 .fsearch-h { padding: 8px 12px 4px; font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
 .fsearch-i { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; cursor: pointer; font: inherit; color: inherit; }
 .fsearch-i:hover, .fsearch-i:focus-visible { background: var(--line-2); outline: none; }
+
+/* Printed documents (payslip, receipt, letters) always use a light paper palette, even when the app is in dark mode. */
+.print-page .doc {
+  --paper: #f5f4fb; --ink: #16143a; --ink-2: #494770; --ink-3: #7a789d; --line: #e7e6f3; --line-2: #efeef8;
+  background: #fff; color: #16143a;
+}
+.print-page .doc .muted { color: #7a789d; }
+.print-page .doc-table th { color: #16143a; }
+.print-page .doc-amount { color: #16143a; }
+/* keep the last menu row (Password / Log out) off the bottom edge of short windows */
+.side-foot { padding-bottom: 28px; }

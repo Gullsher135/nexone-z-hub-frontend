@@ -9,14 +9,39 @@ function Adjust({ slip, onClose, onSaved }) {
   const toast = useToast();
   const [items, setItems] = useState(slip.items.map((i) => ({ ...i })));
   const [busy, setBusy] = useState(false);
+  // Days the system flagged (no attendance, no approved leave). The admin ticks the ones that should cost money; nothing is automatic.
+  const flagged = slip.absentDetails || [];
+  const held = slip.holdDates || [];
+  const [ded, setDed] = useState(() => new Set(slip.deductDates || []));
+  const dayRate = slip.workingDays > 0 ? slip.base / slip.workingDays : 0;
+  const toggle = (d) => setDed((cur) => { const n = new Set(cur); if (n.has(d)) n.delete(d); else n.add(d); return n; });
   async function save() {
     setBusy(true);
-    try { await api.patch(`/pay/payslips/${slip._id}`, { items: items.map((i) => ({ label: i.label, amount: Number(i.amount) })) }); toast('Payslip updated'); onSaved(); } catch (e) { toast(e.message, 'bad'); setBusy(false); }
+    const body = { items: items.map((i) => ({ label: i.label, amount: Number(i.amount) })) };
+    if (flagged.length) body.deductDates = [...ded]; // payslips without flagged days keep whatever they already had
+    try { await api.patch(`/pay/payslips/${slip._id}`, body); toast('Payslip updated'); onSaved(); } catch (e) { toast(e.message, 'bad'); setBusy(false); }
   }
   return (
     <Modal title={`Adjust: ${slip.user.name}`} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={save} disabled={busy}>{busy ? 'Saving...' : 'Save'}</button></>}>
       <div className="stack">
+        {flagged.length > 0 && (
+          <div className="panel" style={{ padding: 12 }}>
+            <b>Absent days to review ({flagged.length})</b>
+            <p className="muted small" style={{ margin: '4px 0 8px' }}>
+              No attendance and no approved leave on these days. Nothing is deducted unless you tick the day (for example when the person stayed away without telling anyone, or after a refused leave). Leave them unticked if the person informed you.
+            </p>
+            {flagged.map((d) => (
+              <label key={d.date} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '3px 0' }}>
+                <input type="checkbox" checked={ded.has(d.date)} onChange={() => toggle(d.date)} />
+                <span>{fmtDate(d.date, true)}</span>
+                <span className={`chip ${d.reason === 'rejected' ? 'bad' : 'warn'}`}>{d.reason === 'rejected' ? 'Leave was rejected' : 'No leave request'}</span>
+              </label>
+            ))}
+            <div className="small" style={{ marginTop: 8 }}>Deduct <b>{ded.size}</b> day{ded.size === 1 ? '' : 's'}{dayRate ? <> x {rs(Math.round(dayRate))} = <b>{rs(Math.round(dayRate * ded.size))}</b></> : null}</div>
+          </div>
+        )}
+        {held.length > 0 && <p className="muted small">{held.length} more missing day{held.length > 1 ? 's' : ''} ({held.map((d) => fmtDate(d)).join(', ')}) belong to a leave request that is still waiting for your decision, so they are not flagged yet. Decide the leave first, then refresh the draft.</p>}
         <p className="muted small">Add a bonus (positive amount) or a deduction (negative amount, for example -500 for an advance).</p>
         {items.map((i, n) => (
           <div className="ins-row two" key={n}>
@@ -72,7 +97,7 @@ export default function Payroll() {
 
   return (
     <>
-      <div className="page-head"><div><h1>Payroll</h1><p className="sub">Salaries worked out from attendance. Review, adjust, then mark each one paid.{d?.period && <> This payslip covers <b>{fmtDate(d.period.from)} to {fmtDate(d.period.to)}</b>.</>}</p></div></div>
+      <div className="page-head"><div><h1>Payroll</h1><p className="sub">Salaries worked out from attendance. Absent days are only flagged for you, never deducted automatically: open Adjust to choose which ones to deduct, then mark each one paid.{d?.period && <> This payslip covers <b>{fmtDate(d.period.from)} to {fmtDate(d.period.to)}</b>.</>}</p></div></div>
       <div className="tools" style={{ marginBottom: 14 }}>
         <input type="month" value={month} max={todayKey().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} aria-label="Month" />
         <button className="btn primary" onClick={generate} disabled={busy}>{busy ? 'Working...' : d?.items.length ? 'Refresh drafts' : 'Generate payroll'}</button>
@@ -91,7 +116,7 @@ export default function Payroll() {
                 <tbody>{d.items.map((s) => (
                   <tr key={s._id}>
                     <td className="full"><div className="title" style={{ fontWeight: 600 }}>{s.user.name}</div><div className="muted small">{s.user.code}</div></td>
-                    <td className="r">{s.paidDays}/{s.workingDays}{s.absentDays ? <span className="muted small"> ({s.absentDays} absent)</span> : ''}</td>
+                    <td className="r">{s.paidDays}/{s.workingDays}{s.absentDays ? <span className="muted small"> ({s.absentDays} flagged{s.deductDates?.length ? `, ${s.deductDates.length} deducted` : ''})</span> : ''}{s.status === 'draft' && s.absentDays > 0 && !s.deductDates?.length && <div className="chip warn" style={{ marginTop: 2 }}>Review absences</div>}</td>
                     <td className="r">{s.notEmployedDays ? <span title="Working days of the period before they started">{s.notEmployedDays} day{s.notEmployedDays > 1 ? 's' : ''}{s.notEmployedDeduction ? ` (-${rs(s.notEmployedDeduction)})` : ''}</span> : <span className="muted">-</span>}{s.firstPeriod && <div className="chip warn" style={{ marginTop: 2 }}>First period</div>}</td>
                     <td className="r num">{rs(s.gross)}</td>
                     <td className="r num">{rs(s.deductions)}</td>
@@ -105,7 +130,7 @@ export default function Payroll() {
                 ))}</tbody>
               </table>
             </div>
-            <p className="muted small" style={{ marginTop: 10 }}>Drafts can be refreshed any time (for example after attendance is corrected). Paid payslips never change.</p>
+            <p className="muted small" style={{ marginTop: 10 }}>Drafts can be refreshed any time (for example after attendance is corrected); days you already ticked stay ticked. Paid payslips never change.</p>
           </>
         ))}
       </Loading>

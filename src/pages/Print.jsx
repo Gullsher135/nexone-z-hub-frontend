@@ -63,7 +63,7 @@ export function PayslipDoc() {
             <div><dt>Staff ID</dt><dd>{s.user.code}</dd></div>
             <div><dt>Designation</dt><dd>{s.user.designation || s.user.role}</dd></div>
             {s.periodFrom && <div><dt>Period</dt><dd>{fmtDate(s.periodFrom, true)} to {fmtDate(s.periodTo, true)}</dd></div>}
-            <div><dt>Attendance</dt><dd>{s.paidDays} of {s.workingDays} working days{s.absentDays ? ` (${s.absentDays} absent)` : ''}</dd></div>
+            <div><dt>Attendance</dt><dd>{s.paidDays} of {s.workingDays} working days{s.deductDates?.length ? ` (${s.deductDates.length} absent day${s.deductDates.length > 1 ? 's' : ''} deducted)` : ''}</dd></div>
           </dl>
           <table className="doc-table">
             <thead><tr><th>Earnings</th><th className="r">Rs</th></tr></thead>
@@ -75,7 +75,7 @@ export function PayslipDoc() {
             <thead><tr><th>Deductions</th><th className="r">Rs</th></tr></thead>
             <tbody>
               {s.notEmployedDeduction > 0 && <tr><td>Part period: {s.notEmployedDays} working day{s.notEmployedDays > 1 ? 's' : ''} before joining</td><td className="r">{rs(s.notEmployedDeduction).slice(3)}</td></tr>}
-              {s.absentDeduction > 0 && <tr><td>Absent days ({s.absentDays} x {rs(s.perDay).slice(3)})</td><td className="r">{rs(s.absentDeduction).slice(3)}</td></tr>}
+              {s.absentDeduction > 0 && <tr><td>Absent days ({s.deductDates?.length || s.absentDays} x {rs(s.perDay).slice(3)})</td><td className="r">{rs(s.absentDeduction).slice(3)}</td></tr>}
               {s.items.filter((i) => i.amount < 0).map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{rs(-a.amount).slice(3)}</td></tr>)}
               {s.deductions === 0 && <tr><td className="muted">None</td><td className="r">0</td></tr>}
             </tbody>

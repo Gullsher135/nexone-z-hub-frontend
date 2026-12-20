@@ -12,7 +12,7 @@ export default function Payslips() {
         {state.data && (state.data.items.length === 0 ? <div className="panel"><Empty title="No payslips yet">Your payslip appears here after your salary is paid.</Empty></div> : (
           <div className="panel">{state.data.items.map((s) => (
             <div className="list-row" key={s._id}>
-              <div className="grow"><b>{monthLabel(s.month)}</b><div className="muted small">Paid {fmtDate(s.paidAt?.slice(0, 10), true)}{s.absentDays ? ` · ${s.absentDays} absent day(s)` : ''}</div></div>
+              <div className="grow"><b>{monthLabel(s.month)}</b><div className="muted small">Paid {fmtDate(s.paidAt?.slice(0, 10), true)}{s.absentDeduction > 0 ? ` · ${s.deductDates?.length || s.absentDays} absent day(s) deducted` : ''}</div></div>
               <b className="num">{rs(s.net)}</b>
               <a className="btn sm primary" href={`/print/payslip/${s._id}`} target="_blank" rel="noreferrer">View and print</a>
             </div>
