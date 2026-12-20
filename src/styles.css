@@ -879,3 +879,15 @@ textarea.mono, .mono textarea { font-family: ui-monospace, SFMono-Regular, Menlo
 .print-page .doc-amount { color: #16143a; }
 /* keep the last menu row (Password / Log out) off the bottom edge of short windows */
 .side-foot { padding-bottom: 28px; }
+
+/* ---- fixes: phones, focus, touch ---- */
+/* 100vh includes the browser's address bar on phones and cuts the bottom off; dvh is the visible height. */
+@supports (height: 100dvh) {
+  .auth, .shell, .staff-shell, .hub, .verify-wrap, .print-page { min-height: 100dvh; }
+}
+/* the window itself takes focus when it opens; it needs no ring */
+.modal:focus { outline: none; }
+/* fingers need bigger targets than a mouse */
+@media (pointer: coarse) {
+  .btn.sm { min-height: 44px; }
+}

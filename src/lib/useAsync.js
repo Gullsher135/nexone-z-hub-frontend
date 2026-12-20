@@ -12,7 +12,8 @@ export function useAsync(loader, deps = []) {
       const data = await loader();
       if (id === seq.current) setState({ data, error: '', loading: false });
     } catch (e) {
-      if (id === seq.current) setState({ data: null, error: e.message, loading: false });
+      // keep what is already on screen when a later reload fails (sleeping server, short network drop)
+      if (id === seq.current) setState((s) => ({ data: s.data, error: e.message, loading: false }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

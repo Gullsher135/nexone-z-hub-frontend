@@ -27,7 +27,11 @@ const getPosition = () =>
     if (!navigator.geolocation) return reject(new Error('This device cannot share its location.'));
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => reject(new Error('Location is blocked. Allow location access for this site and try again.')),
+      (err) => reject(new Error(
+        err?.code === 2 ? 'Your location could not be found. Turn on GPS or move to an open area and try again.'
+          : err?.code === 3 ? 'Finding your location took too long. Try again.'
+            : 'Location is blocked. Allow location access for this site and try again.'
+      )),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   });

@@ -5,6 +5,8 @@ import { Loading } from '../components.jsx';
 import { fmtDate, METHOD_LABEL, monthLabel, rs } from '../lib/format.js';
 import { Certificate, LetterSheet, internshipProps } from '../documents.jsx';
 
+const plain = (n) => rs(n).replace(/^Rs\s*/, '');
+
 function Sheet({ title, children, meta }) {
   return (
     <div className="print-page">
@@ -68,15 +70,15 @@ export function PayslipDoc() {
           <table className="doc-table">
             <thead><tr><th>Earnings</th><th className="r">Rs</th></tr></thead>
             <tbody>
-              <tr><td>Basic salary</td><td className="r">{rs(s.base).slice(3)}</td></tr>
-              {s.allowances.map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{rs(a.amount).slice(3)}</td></tr>)}
-              {s.items.filter((i) => i.amount > 0).map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{rs(a.amount).slice(3)}</td></tr>)}
+              <tr><td>Basic salary</td><td className="r">{plain(s.base)}</td></tr>
+              {s.allowances.map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{plain(a.amount)}</td></tr>)}
+              {s.items.filter((i) => i.amount > 0).map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{plain(a.amount)}</td></tr>)}
             </tbody>
             <thead><tr><th>Deductions</th><th className="r">Rs</th></tr></thead>
             <tbody>
-              {s.notEmployedDeduction > 0 && <tr><td>Part period: {s.notEmployedDays} working day{s.notEmployedDays > 1 ? 's' : ''} before joining</td><td className="r">{rs(s.notEmployedDeduction).slice(3)}</td></tr>}
-              {s.absentDeduction > 0 && <tr><td>Absent days ({s.deductDates?.length || s.absentDays} x {rs(s.perDay).slice(3)})</td><td className="r">{rs(s.absentDeduction).slice(3)}</td></tr>}
-              {s.items.filter((i) => i.amount < 0).map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{rs(-a.amount).slice(3)}</td></tr>)}
+              {s.notEmployedDeduction > 0 && <tr><td>Part period: {s.notEmployedDays} working day{s.notEmployedDays > 1 ? 's' : ''} before joining</td><td className="r">{plain(s.notEmployedDeduction)}</td></tr>}
+              {s.absentDeduction > 0 && <tr><td>Absent days ({s.deductDates?.length || s.absentDays} x {plain(s.perDay)})</td><td className="r">{plain(s.absentDeduction)}</td></tr>}
+              {s.items.filter((i) => i.amount < 0).map((a, i) => <tr key={i}><td>{a.label}</td><td className="r">{plain(-a.amount)}</td></tr>)}
               {s.deductions === 0 && <tr><td className="muted">None</td><td className="r">0</td></tr>}
             </tbody>
           </table>

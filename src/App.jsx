@@ -86,6 +86,8 @@ function Protected({ role }) {
   if (user.mustChangePassword && !location.pathname.endsWith('/account')) {
     return <Navigate to={isAdmin ? '/admin/account' : isStudent ? '/learn/account' : user.role === 'teacher' ? '/teach/account' : '/account'} replace />;
   }
+  // Print pages (receipt, payslip, letter) are open to every logged-in person; the server decides whose document it is.
+  if (role === 'print') return <Outlet />;
   if (role === 'student') return isStudent ? <Outlet /> : <Navigate to={isAdmin ? '/hub' : '/'} replace />;
   if (isStudent) return <Navigate to="/learn" replace />;
   // The teacher portal is open to teacher-only logins and to employees/interns with teacher access.
@@ -109,7 +111,7 @@ export default function App() {
       <Route path="/verify" element={<Verify />} />
       <Route path="/parent/:token" element={<Public kind="parent" />} />
       <Route path="/p/:slug" element={<Public kind="portfolio" />} />
-      <Route element={<Protected />}>
+      <Route element={<Protected role="print" />}>
         <Route path="/print/receipt/:id" element={<Receipt />} />
         <Route path="/print/payslip/:id" element={<PayslipDoc />} />
         <Route path="/print/letter/:id" element={<LetterDoc />} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
 import { STATUS, hhmmToMin, nowMinutes, to12h } from './lib/format.js';
 
 export function Spinner() {
@@ -8,6 +8,8 @@ export function Spinner() {
 export function Loading({ state, children }) {
   if (state.loading && !state.data) return <Spinner />;
   if (state.error && !state.data) return <div className="alert bad">{state.error}</div>;
+  // A refresh failed but the earlier answer is still on screen: keep it and say so.
+  if (state.error) return <><div className="alert bad" role="alert">{state.error}</div>{children}</>;
   return children;
 }
 
@@ -25,15 +27,49 @@ export function StatusChip({ status }) {
   return <span className={`chip ${s.tone}`}>{s.label}</span>;
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let scrollLocks = 0;
+let scrollBefore = '';
+
 export function Modal({ title, onClose, children, footer, wide }) {
+  const box = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const before = document.activeElement;
+    // the page behind must not scroll while a window is open
+    if (scrollLocks === 0) scrollBefore = document.body.style.overflow;
+    scrollLocks += 1;
+    document.body.style.overflow = 'hidden';
+    // start inside the window: first field if there is one, otherwise the window itself
+    const first = box.current?.querySelector('.modal-body input:not([type=hidden]), .modal-body select, .modal-body textarea');
+    // on a phone, focusing a field would pop the keyboard over the form, so only focus the window itself there
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+    ((coarse ? null : first) || box.current)?.focus({ preventScroll: true });
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') { closeRef.current(); return; }
+      if (e.key !== 'Tab' || !box.current) return;
+      const items = [...box.current.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+      if (!items.length) { e.preventDefault(); return; }
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === firstEl || document.activeElement === box.current)) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      scrollLocks = Math.max(0, scrollLocks - 1);
+      if (scrollLocks === 0) document.body.style.overflow = scrollBefore;
+      if (before && document.contains(before)) before.focus({ preventScroll: true });
+    };
+  }, []);
+
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} tabIndex={-1} className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="btn ghost sm" onClick={onClose} aria-label="Close">Close</button>
@@ -46,10 +82,20 @@ export function Modal({ title, onClose, children, footer, wide }) {
 }
 
 export function Field({ label, hint, children, full }) {
+  const uid = useId();
+  // The label points at the first input, select or textarea inside, so a click on the label focuses it and screen readers read it.
+  let linked = null;
+  const body = Children.map(children, (c) => {
+    if (linked === null && isValidElement(c) && ['input', 'select', 'textarea'].includes(c.type) && c.props.type !== 'hidden' && c.props.type !== 'checkbox' && c.props.type !== 'radio') {
+      linked = c.props.id || uid;
+      return c.props.id ? c : cloneElement(c, { id: uid });
+    }
+    return c;
+  });
   return (
     <div className={`field ${full ? 'full' : ''}`}>
-      <label>{label}</label>
-      {children}
+      <label htmlFor={linked || undefined}>{label}</label>
+      {body}
       {hint && <span className="hint">{hint}</span>}
     </div>
   );
@@ -57,9 +103,17 @@ export function Field({ label, hint, children, full }) {
 
 export function Tabs({ tabs, value, onChange }) {
   return (
-    <div className="tabs" role="tablist">
+    <div className="tabs" role="tablist" onKeyDown={(e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const at = tabs.findIndex((t) => t.value === value);
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (at + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      e.preventDefault();
+      onChange(tabs[next].value);
+      const buttons = e.currentTarget.querySelectorAll('[role=tab]');
+      buttons[next]?.focus();
+    }}>
       {tabs.map((t) => (
-        <button key={t.value} role="tab" aria-selected={value === t.value} className={value === t.value ? 'on' : ''} onClick={() => onChange(t.value)}>
+        <button key={t.value} role="tab" tabIndex={value === t.value ? 0 : -1} aria-selected={value === t.value} className={value === t.value ? 'on' : ''} onClick={() => onChange(t.value)}>
           {t.label}
         </button>
       ))}
@@ -69,7 +123,6 @@ export function Tabs({ tabs, value, onChange }) {
 
 const RANGE_START = 7 * 60;
 const RANGE_END = 21 * 60;
-const pct = (min) => Math.min(100, Math.max(0, ((min - RANGE_START) / (RANGE_END - RANGE_START)) * 100));
 
 // The day as one line (7am to 9pm): the shaded band is the shift, the solid bar is the time spent present.
 export function PresenceStrip({ checkIn, checkOut, shift, live = false, big = false }) {
@@ -87,6 +140,14 @@ export function PresenceStrip({ checkIn, checkOut, shift, live = false, big = fa
   const isLive = live && inMin != null && outMin == null;
   const end = outMin ?? (isLive ? Math.max(now, inMin) : null);
 
+  // The line shows 7am to 9pm; it grows by whole hours when someone came earlier or stayed later, so nothing is squashed against the edge.
+  const times = [inMin, end, s, e].filter((x) => x != null);
+  const from = Math.min(RANGE_START, ...times.map((x) => Math.floor(x / 60) * 60));
+  const to = Math.max(RANGE_END, ...times.map((x) => Math.ceil(x / 60) * 60));
+  const pct = (min) => Math.min(100, Math.max(0, ((min - from) / (to - from)) * 100));
+  const tickHours = [];
+  for (let h = Math.floor(from / 60); h <= Math.ceil(to / 60); h += 1) if (h % 2 === 0 && h * 60 > from && h * 60 < to) tickHours.push(h);
+
   const label = checkIn
     ? `Present from ${to12h(checkIn)}${checkOut ? ` to ${to12h(checkOut)}` : ' (still in)'}`
     : 'No entry recorded';
@@ -101,7 +162,7 @@ export function PresenceStrip({ checkIn, checkOut, shift, live = false, big = fa
       {inMin != null && end == null && <div className="dot" style={{ left: `${pct(inMin)}%` }} />}
       {big && (
         <div className="ticks">
-          {[8, 10, 12, 14, 16, 18, 20].map((h) => (
+          {tickHours.map((h) => (
             <span key={h} className="tick" style={{ left: `${pct(h * 60)}%` }}>{h % 12 || 12}{h >= 12 ? 'p' : 'a'}</span>
           ))}
         </div>
@@ -113,7 +174,9 @@ export function PresenceStrip({ checkIn, checkOut, shift, live = false, big = fa
 // Phones show tables as cards. Each cell gets its column title so the card can label every value.
 export function TableLabels() {
   useEffect(() => {
+    let timer = null;
     const apply = () => {
+      timer = null;
       document.querySelectorAll('table.cards').forEach((t) => {
         const heads = [...t.querySelectorAll('thead th')].map((h) => h.textContent.trim());
         t.querySelectorAll('tbody tr').forEach((tr) => {
@@ -124,10 +187,15 @@ export function TableLabels() {
         });
       });
     };
+    // Many small changes (a clock ticking, a list refreshing) are handled together, and only when a card-table is on the page.
+    const later = () => {
+      if (timer || !document.querySelector('table.cards')) return;
+      timer = setTimeout(apply, 120);
+    };
     apply();
-    const mo = new MutationObserver(apply);
+    const mo = new MutationObserver(later);
     mo.observe(document.getElementById('root'), { childList: true, subtree: true });
-    return () => mo.disconnect();
+    return () => { mo.disconnect(); clearTimeout(timer); };
   }, []);
   return null;
 }
