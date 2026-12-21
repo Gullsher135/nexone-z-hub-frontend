@@ -271,7 +271,7 @@ export default function People() {
     } catch (e) { toast(e.message, 'bad'); }
   }
   async function reset(u) {
-    if (!window.confirm(`Create a new temporary password for ${u.name}?`)) return;
+    if (!window.confirm(`Reset the password of ${u.name} to the starting password? Their current password will stop working.`)) return;
     try {
       const r = await api.post(`/users/${u._id}/reset-password`);
       setCreds({ name: u.name, email: u.email, password: r.tempPassword });

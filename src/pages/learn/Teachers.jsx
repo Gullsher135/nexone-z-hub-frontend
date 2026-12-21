@@ -127,7 +127,7 @@ export default function Teachers() {
   const d = state.data;
 
   async function resetPassword(t) {
-    if (!window.confirm(`Create a new temporary password for ${t.name}? Their current password will stop working.`)) return;
+    if (!window.confirm(`Reset the password of ${t.name} to the starting password? Their current password will stop working.`)) return;
     try { const r = await api.post(`/users/${t._id}/reset-password`, {}); setCreds({ name: t.name, email: t.email, password: r.tempPassword }); } catch (e) { toast(e.message, 'bad'); }
   }
   async function toggleActive(t) {
