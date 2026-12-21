@@ -902,3 +902,4 @@ textarea.mono, .mono textarea { font-family: ui-monospace, SFMono-Regular, Menlo
 }
 /* the unread count sat on top of the word "Notifications" in the sidebar footer */
 .bell-link .bell-badge { position: static; margin-left: 6px; }
+.ok-text { color: var(--ok); font-size: 14px; }

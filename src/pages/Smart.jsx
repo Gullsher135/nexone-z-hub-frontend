@@ -43,6 +43,51 @@ export function LessonHelp({ course, lesson }) {
       {a.busy && <div className="muted small">Writing…</div>}
       {a.alert}
       {text && <div style={pre}>{text}</div>}
+      <PracticeTest course={course} lesson={lesson} />
+    </div>
+  );
+}
+
+// "Test myself": the AI makes a short multiple-choice test from this lesson. Not saved, not marked, no effect on progress.
+// The server keeps the questions different from the teacher's quizzes of the course.
+function PracticeTest({ course, lesson }) {
+  const a = useAct();
+  const [qs, setQs] = useState(null);
+  const [pick, setPick] = useState({});
+  const [done, setDone] = useState(false);
+  const make = () => a.run(async () => {
+    const r = await api.post(`/smart/practice/${course}/${lesson}`, { count: 5 });
+    setQs(r.questions); setPick({}); setDone(false);
+  });
+  const score = qs ? qs.filter((q, i) => pick[i] === q.correctIndex).length : 0;
+  return (
+    <div className="stack">
+      <div className="row wrap">
+        <button className="btn sm primary" disabled={a.busy} onClick={make}>{a.busy ? 'Making your test…' : qs ? '✨ New practice test' : '✨ Test myself'}</button>
+      </div>
+      {a.alert}
+      {qs && (
+        <>
+          <div className="muted small">Practice only. Your teacher does not see it, it is not marked, and it does not change your progress. The questions are different from your teacher's quizzes.</div>
+          {qs.map((q, i) => (
+            <div className="panel panel-pad stack" key={i}>
+              <b>{i + 1}. {q.text}</b>
+              {q.options.map((o, j) => (
+                <label className="row" key={j}>
+                  <input type="radio" style={{ width: 'auto' }} name={`practice-${i}`} checked={pick[i] === j} disabled={done} onChange={() => setPick({ ...pick, [i]: j })} />
+                  <span className="grow">{o}</span>
+                  {done && j === q.correctIndex && <b className="ok-text">Correct</b>}
+                  {done && pick[i] === j && j !== q.correctIndex && <b className="error-text">Your answer</b>}
+                </label>
+              ))}
+              {done && q.explanation && <div className="muted small">{q.explanation}</div>}
+            </div>
+          ))}
+          {done
+            ? <div className="alert ok" role="status">You got {score} of {qs.length}. Press New practice test for different questions.</div>
+            : <div><button className="btn primary" disabled={Object.keys(pick).length < qs.length} onClick={() => setDone(true)}>Check my answers</button>{Object.keys(pick).length < qs.length && <span className="muted small"> Answer every question first.</span>}</div>}
+        </>
+      )}
     </div>
   );
 }
