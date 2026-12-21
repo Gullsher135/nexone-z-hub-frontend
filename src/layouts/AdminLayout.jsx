@@ -5,7 +5,7 @@ const items = [
   { to: '/hub', label: 'Hub home', icon: Icon.home, end: true },
   { sep: true },
   { to: '/admin', label: 'Dashboard', icon: Icon.chart, end: true },
-  { to: '/admin/analyser', label: 'AI Analyser', icon: Icon.chart },
+  { to: '/admin/analyser', label: 'AI Analyser', icon: Icon.spark },
   { to: '/admin/today', label: 'Daily attendance', icon: Icon.clock },
   { to: '/admin/people', label: 'People', icon: Icon.people },
   { to: '/admin/classes', label: 'Class attendance', icon: Icon.check },

@@ -103,3 +103,14 @@ body::before{content:'';position:fixed;inset:-15%;z-index:-1;pointer-events:none
   .tabbar span,.tabbar button div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:anywhere;font-size:11px}
   .tabbar svg{flex:none}
 }
+
+/* ---- fixes from phone and desktop screenshots ---- */
+/* the message bubble used the page's text colour as its background, so in the dark theme it was light with white text */
+.toast{background:var(--ink);color:var(--surface)}
+.toast.bad{background:var(--bad);color:#fff}
+@media(max-width:960px){
+  /* bars were see-through, so scrolled content showed behind the title and above the bar */
+  .mbar,.tabbar{background:var(--surface)}
+  /* every tab the same height and start line, so More lines up with the others */
+  .tabbar a,.tabbar button{margin:0;border:0;padding:7px 2px 6px;align-self:stretch;box-sizing:border-box}
+}

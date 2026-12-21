@@ -82,11 +82,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field > label, .field > .label { font-weight: 600; font-size: 14px; }
 .field .hint { font-size: 13px; color: var(--ink-3); }
 input[type=text], input[type=email], input[type=password], input[type=date], input[type=time],
-input[type=number], input[type=month], input[type=search], input[type=tel], select, textarea {
+input[type=number], input[type=month], input[type=search], input[type=tel], input:not([type]), select, textarea {
   width: 100%; padding: 9px 12px; border: 1px solid var(--line); background: var(--surface);
   border-radius: var(--r-s); min-height: 40px;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+/* a search box inside a row of controls should take the free width, not shrink to its placeholder */
+.row > input:not([type]), .row > input[type=search] { flex: 1 1 0; min-width: 0; }
 textarea { resize: vertical; min-height: 84px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .form-grid .full { grid-column: 1 / -1; }
@@ -301,7 +303,7 @@ table.table { width: 100%; border-collapse: collapse; }
 
   /* touch-friendly controls; 16px fields stop iPhones zooming in on focus */
   input[type=text], input[type=email], input[type=password], input[type=date], input[type=time],
-  input[type=number], input[type=month], input[type=search], input[type=tel], select, textarea { font-size: 16px; min-height: 46px; }
+  input[type=number], input[type=month], input[type=search], input[type=tel], input:not([type]), select, textarea { font-size: 16px; min-height: 46px; }
   .btn { min-height: 44px; }
   .btn.sm { min-height: 38px; padding: 6px 12px; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
