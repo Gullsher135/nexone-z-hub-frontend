@@ -65,6 +65,7 @@ const Teachers = lazy(() => import('./pages/learn/Teachers.jsx'));
 const ShareProject = lazy(() => import('./pages/ShareProject.jsx'));
 const MyPlan = lazy(() => import('./pages/Smart.jsx'));
 const Analyser = lazy(() => import('./pages/Smart.jsx').then((m) => ({ default: m.Analyser })));
+const AdminTools = lazy(() => import('./pages/More.jsx').then((m) => ({ default: m.AdminTools })));
 const StudentHome = lazy(() => import('./pages/learn/StudentHome.jsx'));
 const MyCourses = lazy(() => import('./pages/learn/MyCourses.jsx'));
 const CoursePlayer = lazy(() => import('./pages/learn/CoursePlayer.jsx'));
@@ -215,6 +216,7 @@ export default function App() {
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="analyser" element={<Analyser />} />
+          <Route path="tools" element={<AdminTools />} />
           <Route index element={<Dashboard />} />
           <Route path="today" element={<Board />} />
           <Route path="people" element={<People />} />

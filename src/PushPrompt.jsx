@@ -38,7 +38,7 @@ export default function PushPrompt() {
   if (!pushSupported() && isIos() && !isStandalone() && !hidden) {
     return (
       <div className="alert warn" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <span className="grow">To get notifications on iPhone: tap Share, then "Add to Home Screen", and open NexoneZ from the home screen.</span>
+        <span className="grow" style={{ flexBasis: 220 }}>To get notifications on iPhone: tap Share, then "Add to Home Screen", and open NexoneZ from the home screen.</span>
         <button className="btn sm" onClick={hide}>OK</button>
       </div>
     );
@@ -47,7 +47,7 @@ export default function PushPrompt() {
     return (
       <>
         <div className="alert warn" style={{ marginBottom: 16, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="grow">Get notices, tasks and reminders on this device, even when the website is closed.</span>
+          <span className="grow" style={{ flexBasis: 220 }}>Get notices, tasks and reminders on this device, even when the website is closed.</span>
           <button className="btn sm primary" onClick={turnOn} disabled={busy}>{busy ? 'Turning on...' : 'Turn on notifications'}</button>
           {installable && !isStandalone() && <button className="btn sm" onClick={promptInstall}>Install the app</button>}
           <button className="btn sm" onClick={() => setSettings(true)}>More options</button>

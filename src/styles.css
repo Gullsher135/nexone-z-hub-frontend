@@ -903,3 +903,22 @@ textarea.mono, .mono textarea { font-family: ui-monospace, SFMono-Regular, Menlo
 /* the unread count sat on top of the word "Notifications" in the sidebar footer */
 .bell-link .bell-badge { position: static; margin-left: 6px; }
 .ok-text { color: var(--ok); font-size: 14px; }
+
+/* --- QA fixes ------------------------------------------------------------------------------------------------------ */
+/* Check in / Check out: white text needs a dark button in every theme (the dark theme turned --indigo pale and --ink white). */
+.punch { background: #4338ca; color: #fff; }
+.punch:hover { background: #3730a3; }
+.punch.out { background: #2a2760; border: 1px solid rgba(255,255,255,.28); }
+.punch.out:hover { background: #38347a; }
+/* big numbers stay on one line and shrink a little instead of breaking */
+.kpi .v, .panel.kpis .kpi .v { white-space: nowrap; font-size: clamp(26px, 2.5vw, 42px); }
+/* the unread badge sits after the word "Notifications" instead of covering its last letters */
+.bell-link .bell-badge { position: static; margin-left: 6px; vertical-align: middle; }
+/* person codes like NZ-EMP-0001 are not split at the hyphen */
+.table td.full .title + .muted.small { white-space: nowrap; }
+/* toasts and red count badges keep a dark / solid colour with white text in both themes (the dark theme turns --ink white and --bad pale pink) */
+.toast { background: #1c1a45; border: 1px solid rgba(255,255,255,.22); }
+.bell-badge, .nav-badge { background: #d6293e; }
+.cal-cell.today .cal-num span { background: #4338ca; }
+/* dialogs and the bell panel are fully opaque so the page behind them never shows through the text */
+.modal.modal, .bell-panel.bell-panel { background-color: var(--surface); }

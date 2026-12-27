@@ -6,7 +6,7 @@ import { api } from '../../lib/api.js';
 import { useAsync } from '../../lib/useAsync.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { useToast } from '../../lib/toast.jsx';
-import { fmtDate } from '../../lib/format.js';
+import { fmtDate, safeHref } from '../../lib/format.js';
 import { Cover, Empty, Field, Loading, Modal, ProgressBar, Tabs, LEVEL_LABEL } from '../../components.jsx';
 import ProgressDetail, { PART_LABEL, PART_SHORT } from './ProgressDetail.jsx';
 import { FileList, FilePicker } from '../../lib/files.jsx';
@@ -325,6 +325,10 @@ function Students({ course }) {
     if (!window.confirm(`Remove ${e.student.name} from this course? Their progress will be lost.`)) return;
     try { await api.del(`/lms/courses/${course._id}/enroll/${e.student._id}`); toast('Removed'); state.reload(); } catch (err) { toast(err.message, 'bad'); }
   }
+  const revoke = async (e) => {
+    if (!window.confirm(`${e.certificate ? `Take back certificate ${e.certificate}` : 'Remove the completion'} of ${e.student.name}? The course will no longer show as completed.`)) return;
+    try { await api.del(`/lms/courses/${course._id}/enroll/${e.student._id}/certificate`); toast('Removed'); state.reload(); } catch (err) { toast(err.message, 'bad'); }
+  };
   async function issue(e) {
     try { const r = await api.post(`/lms/courses/${course._id}/enroll/${e.student._id}/certificate`); toast(`Certificate ${r.certificate.code} issued`); state.reload(); } catch (err) { toast(err.message, 'bad'); }
   }
@@ -372,6 +376,7 @@ function Students({ course }) {
                     <td className="r">
                       <button className="btn sm primary" onClick={() => setViewing(e)}>Details</button>{' '}
                       {!e.certificate && user.role === 'admin' && <button className="btn sm" onClick={() => issue(e)}>Issue certificate</button>}{' '}
+                      {(e.certificate || e.completedAt) && user.role === 'admin' && <button className="btn sm danger" onClick={() => revoke(e)}>{e.certificate ? 'Revoke certificate' : 'Undo completion'}</button>}{' '}
                       <button className="btn sm ghost" onClick={() => remove(e)}>Remove</button>
                     </td>
                   </tr>
@@ -456,7 +461,7 @@ function Submissions({ assignment, onClose }) {
                   </div>
                   <div className="muted small">Submitted {new Date(s.submittedAt).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', dateStyle: 'medium', timeStyle: 'short' })}</div>
                   {s.files?.length > 0 && <FileList files={s.files} />}
-                  {(s.links?.length ? s.links : s.link ? [s.link] : []).map((l) => <p key={l} style={{ margin: 0 }}><a href={l} target="_blank" rel="noreferrer noopener">{l}</a></p>)}
+                  {(s.links?.length ? s.links : s.link ? [s.link] : []).map((l) => <p key={l} style={{ margin: 0 }}><a href={safeHref(l)} target="_blank" rel="noreferrer noopener">{l}</a></p>)}
                   {s.text && <p className="sub-text">{s.text}</p>}
                   <div className="grade-row">
                     <Field label={`Marks (of ${assignment.maxPoints})`}><input type="number" min="0" max={assignment.maxPoints} value={v.grade ?? s.grade ?? ''} onChange={(e) => setEdit((x) => ({ ...x, [s._id]: { ...v, grade: e.target.value } }))} /></Field>
@@ -934,7 +939,7 @@ function Details({ course, reload, base }) {
   const staff = useAsync(() => (user.role === 'admin' ? api.get('/lms/staff') : Promise.resolve({ items: [] })), []);
   const [f, setF] = useState({
     title: course.title, category: course.category || '', level: course.level, summary: course.summary || '', description: course.description || '',
-    durationWeeks: course.durationWeeks ?? '', color: course.color ?? 0, autoCertificate: course.autoCertificate !== false,
+    durationWeeks: course.durationWeeks ?? '', color: course.color ?? 0,
     instructors: (course.instructors || []).map((i) => i._id),
   });
   const [busy, setBusy] = useState(false);
@@ -972,7 +977,6 @@ function Details({ course, reload, base }) {
         </Field>
         <Field label="Short summary" full><input type="text" value={f.summary} onChange={set('summary')} maxLength={240} /></Field>
         <Field label="About this course" full><textarea rows={5} value={f.description} onChange={set('description')} /></Field>
-        {user.role === 'admin' && <label className="check full"><input type="checkbox" checked={f.autoCertificate} onChange={(e) => setF((x) => ({ ...x, autoCertificate: e.target.checked }))} /> Issue a certificate automatically when a student finishes every lesson</label>}
         {user.role === 'admin' && (
           <Field label="Teachers" full hint="Teachers chosen here can run this course: lessons, assignments, quizzes, marking and class attendance. Add people on the Teachers page.">
             <div className="pick-list">

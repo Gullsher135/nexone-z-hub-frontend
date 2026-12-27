@@ -5,7 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api.js';
 import { useAsync } from '../../lib/useAsync.js';
 import { useToast } from '../../lib/toast.jsx';
-import { fmtDate, todayKey } from '../../lib/format.js';
+import { fmtDate, todayKey, safeHref } from '../../lib/format.js';
 import { Cover, Empty, Field, Loading, Modal, ProgressBar, Tabs, LEVEL_LABEL } from '../../components.jsx';
 import ProgressDetail from './ProgressDetail.jsx';
 import { FileList, FilePicker } from '../../lib/files.jsx';
@@ -37,7 +37,7 @@ function Lessons({ data, course, reload }) {
     setBusy(true);
     try {
       const r = await api.post(`/lms/courses/${course._id}/progress`, { lessonId: lesson._id, done: !isDone });
-      if (r.certificate && !data.enrollment.certificate) toast('Course completed. Your certificate is ready!');
+      if (r.lessons?.percent === 100 && !isDone) toast('All lessons done. Your certificate is issued by the admin.');
       await reload();
       if (goNext && !isDone && flat[idx + 1]) setCurrent(flat[idx + 1]._id);
     } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); }
@@ -68,7 +68,7 @@ function Lessons({ data, course, reload }) {
         {lesson.type === 'class' && <div className="muted small" style={{ marginBottom: 10 }}>Class note{lesson.classDate ? ` · taught on ${fmtDate(lesson.classDate, true)}` : ''}. Attend the class in person; these are the notes and files from it.</div>}
         {lesson.type === 'class' && (lesson.files || []).length > 0 && <div style={{ marginBottom: 12 }}><FileList files={lesson.files} /></div>}
         {embed && <div className="video"><iframe src={embed} title={lesson.title} allow="fullscreen; picture-in-picture" allowFullScreen loading="lazy" /></div>}
-        {lesson.url && !embed && <p><a className="btn" href={lesson.url} target="_blank" rel="noreferrer noopener">Open {lesson.type === 'file' ? 'file' : 'link'}</a></p>}
+        {lesson.url && !embed && <p><a className="btn" href={safeHref(lesson.url)} target="_blank" rel="noreferrer noopener">Open {lesson.type === 'file' ? 'file' : 'link'}</a></p>}
         {lesson.content && <div className="prose">{lesson.content}</div>}
         {lesson.content && <LessonHelp key={lesson._id} course={window.location.pathname.split('/').pop()} lesson={lesson._id} />}
         <div className="row lesson-actions">
@@ -76,7 +76,7 @@ function Lessons({ data, course, reload }) {
           <div className="grow" />
           {isDone
             ? <button className="btn" onClick={() => toggle(false)} disabled={busy}>Mark as not done</button>
-            : <button className="btn primary" onClick={() => toggle(true)} disabled={busy}>{idx < flat.length - 1 ? 'Complete and continue' : 'Complete course'}</button>}
+            : <button className="btn primary" onClick={() => toggle(true)} disabled={busy}>{idx < flat.length - 1 ? 'Mark as done and continue' : 'Mark lesson as done'}</button>}
           {isDone && idx < flat.length - 1 && <button className="btn primary" onClick={() => setCurrent(flat[idx + 1]._id)}>Next</button>}
         </div>
       </article>

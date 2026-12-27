@@ -1,3 +1,4 @@
+import { safeHref } from '../../../lib/format.js';
 import { useState } from 'react';
 import { api } from '../../../lib/api.js';
 import { useToast } from '../../../lib/toast.jsx';
@@ -23,7 +24,7 @@ function Links({ project, canManage, reload }) {
       {links.map((l, n) => (
         <div className="list-row" key={l._id || n}>
           <span className="chip muted">{KINDS[l.kind] || 'Other'}</span>
-          <a className="grow" href={l.url} target="_blank" rel="noopener noreferrer">{l.title || l.url}</a>
+          <a className="grow" href={safeHref(l.url)} target="_blank" rel="noopener noreferrer">{l.title || l.url}</a>
           {canManage && <button className="btn sm ghost" onClick={() => save(links.filter((_, i) => i !== n))} aria-label={`Remove ${l.title || l.url}`}>Remove</button>}
         </div>
       ))}

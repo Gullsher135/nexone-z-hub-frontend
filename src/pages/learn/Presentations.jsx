@@ -3,7 +3,7 @@ import { api } from '../../lib/api.js';
 import { useAsync } from '../../lib/useAsync.js';
 import { useToast } from '../../lib/toast.jsx';
 import { Empty, Field, Loading, Modal } from '../../components.jsx';
-import { fmtDate } from '../../lib/format.js';
+import { fmtDate, safeHref } from '../../lib/format.js';
 import { FileList, FilePicker } from '../../lib/files.jsx';
 import { BatchPicker, batchState, batchPayload, forLabel } from './batchPicker.jsx';
 
@@ -103,7 +103,7 @@ function MarkEntry({ entry, presentation, onClose, onSaved }) {
           <div className="stack" style={{ gap: 6 }}>
             <div className="muted small">Slides from the student</div>
             <FileList files={entry.slideFiles} />
-            {entry.slideLinks.map((l) => <a key={l} href={l} target="_blank" rel="noreferrer noopener">{l}</a>)}
+            {entry.slideLinks.map((l) => <a key={l} href={safeHref(l)} target="_blank" rel="noreferrer noopener">{l}</a>)}
           </div>
         )}
         <div className="row" style={{ gap: 16, flexWrap: 'wrap' }}>

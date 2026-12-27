@@ -3,7 +3,7 @@ import { api, downloadFile, uploadProjectDoc } from '../../../lib/api.js';
 import { useAsync } from '../../../lib/useAsync.js';
 import { useToast } from '../../../lib/toast.jsx';
 import { Field, Modal, ProgressBar } from '../../../components.jsx';
-import { fmtDate } from '../../../lib/format.js';
+import { fmtDate, safeHref } from '../../../lib/format.js';
 import { isBlocked, localToday } from '../../../lib/flowView.js';
 import { COLUMNS, PRIORITIES, PRIORITY_TONE, TYPES, TypeChip, extOf, fileSize, hoursText, isLate, when } from '../shared.jsx';
 
@@ -55,7 +55,7 @@ function LinkList({ list, editable, onChange }) {
       {list.length === 0 && <div className="muted small">Nothing attached.</div>}
       {list.map((l, n) => (
         <div className="tm-check" key={l._id || n}>
-          <a className="grow" href={l.url} target="_blank" rel="noopener noreferrer">{l.title || l.url}</a>
+          <a className="grow" href={safeHref(l.url)} target="_blank" rel="noopener noreferrer">{l.title || l.url}</a>
           {editable && <button type="button" className="btn ghost sm" aria-label={`Remove ${l.title || l.url}`} onClick={() => onChange(list.filter((_, i) => i !== n))}>Remove</button>}
         </div>
       ))}

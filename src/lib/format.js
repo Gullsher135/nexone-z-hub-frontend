@@ -91,6 +91,17 @@ export const ROLE_LABEL = { admin: 'Admin', employee: 'Employee', intern: 'Inter
 const hhmmFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
 export const hhmmFromIso = (iso) => (iso ? hhmmFmt.format(new Date(iso)).replace('24:', '00:') : null);
 
-export const rs = (n) => `Rs ${Math.round(Number(n) || 0).toLocaleString('en-PK')}`;
+export const rs = (n) => `Rs\u00a0${Math.round(Number(n) || 0).toLocaleString('en-PK')}`;
 export const monthLabel = (m) => new Date(`${m}-01T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 export const METHOD_LABEL = { cash: 'Cash', bank: 'Bank transfer', jazzcash: 'JazzCash', easypaisa: 'Easypaisa', other: 'Other' };
+
+// Only web addresses (or paths inside this site) may be used as a link target.
+export const safeHref = (u) => (typeof u === 'string' && /^(https?:\/\/|\/(?!\/))/i.test(u.trim()) ? u.trim() : '#');
+
+// "12 Jan to 14 Jan · 3 days", "12 Jan · first half", "12 Jan · 10:00 to 12:00"
+export function leaveSpan(l) {
+  if (l.part === 'half') return `${fmtDate(l.fromDate)} · ${l.half} half`;
+  if (l.part === 'hours') return `${fmtDate(l.fromDate)} · ${l.startTime} to ${l.endTime}`;
+  const n = daysInclusive(l.fromDate, l.toDate);
+  return `${fmtDate(l.fromDate)}${l.toDate !== l.fromDate ? ` to ${fmtDate(l.toDate)}` : ''} · ${n} day${n > 1 ? 's' : ''}`;
+}

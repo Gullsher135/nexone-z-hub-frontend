@@ -14,6 +14,7 @@ const items = [
   { to: '/admin/reports', label: 'Reports', icon: Icon.chart },
   { to: '/admin/qr', label: 'Office QR', icon: Icon.qr },
   { to: '/admin/audit', label: 'Audit log', icon: Icon.check },
+  { to: '/admin/tools', label: 'Tools', icon: Icon.spark },
   { to: '/admin/settings', label: 'Settings', icon: Icon.gear },
 ];
 
